@@ -1,0 +1,10 @@
+# Exact versions used for the 2026-12-19 refit of v2.2 / v2.3 and the end-to-end pipeline run (Python 3.13).
+# Saved models (joblib) need the same scikit-learn version to load safely.
+joblib==1.6.0
+numpy==2.5.3
+pandas==3.0.5
+pyarrow==26.0.1
+python-dateutil==2.9.0.post0
+scikit-learn==1.10.0
+scipy==1.18.1
+threadpoolctl==3.8.0

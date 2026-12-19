@@ -1,16 +1,19 @@
-"""Daily paid classification run. SCAFFOLD: the logic is tested offline (tests/test_pipeline.py); the Snowflake
-read/write path has NOT been run yet (no service account or write schema yet).
+"""Daily paid classification run. The offline path has run end to end (2026-12-19: 9,570 posts, about 30 seconds;
+tests/test_pipeline.py). The Snowflake read/write path has NOT been run yet (no service account or write schema yet):
+see docs/DEPLOY.md.
 
 Steps
   1. sql/05_boost_flags.sql                 evidence tier + organic-estimate inputs, every IG / TikTok campaign post
-  2. sql/02_detector_features_and_labels.sql 30-day public features (posts with >= 28 days of data)
-  3. model score for NO_PAID_EVIDENCE posts  (models/boost_detector_<platform>.joblib from detector/train_eval.py)
+  2. sql/11, sql/12, sql/14                 public features at day 14 / 30 / 60 (model v2; sql/02 for --model v1)
+  3. model score for NO_PAID_EVIDENCE posts  (models/boost_detector_v2_3_* from detector/train_v2.py; V2_MODELS order)
   4. organic estimate                       (reconcile/estimate.py); posts with no start date get their pre-boost read
                                             from the jump in the daily public views (sql/15 + reconcile/boost_start.py)
-  5. PAID_STATUS, then stage + MERGE into {{TARGET_SCHEMA}}.PAID_CLASSIFICATION__POST (sql/09)
+  5. PAID_STATUS, REPORTING_ACTION and the organic range, then stage + MERGE into
+     {{TARGET_SCHEMA}}.PAID_CLASSIFICATION__POST (sql/09)
 
-Offline (default): read step 1 and 2 outputs from files, write outputs/paid_classification_<date>.csv (git-ignored).
-  python3 -m pipeline.run_daily --flags data/flags.csv --features data/detector_dataset_v2.psv
+Offline (default): read step 1, 2 and sql/15 outputs from files, write outputs/paid_classification_<date>.csv
+(git-ignored).
+  python3 -m pipeline.run_daily --flags data/flags.csv --series data/view_series.psv
 Snowflake: pip install "snowflake-connector-python[pandas]"; set SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_ROLE,
 SNOWFLAKE_WAREHOUSE and SNOWFLAKE_PASSWORD (or SNOWFLAKE_PRIVATE_KEY_PATH).
   python3 -m pipeline.run_daily --snowflake [--target-schema DB.SCHEMA]   (no --target-schema = read only, CSV out)
@@ -33,10 +36,13 @@ STATUS = {"CONFIRMED_PAID_TAG": "PAID_CONFIRMED", "CONFIRMED_AD_LINK": "PAID_CON
           "LOGGED_PAID_DATE_ONLY": "PAID_LOGGED"}
 PAID = {"PAID_CONFIRMED", "PAID_MEASURED", "PAID_LOGGED", "PAID_PREDICTED"}
 MODEL_VERSION = "boost_detector_v1 (train < 2026-07-01)"
-# preference order per platform: v2.2 (followers known at the horizon, plan amendment 5), then v2.1 (Instagram labels
-# corrected for stale opt-in, amendment 4), then v2
-V2_MODELS = {"Tiktok": ["models/boost_detector_v2_2", "models/boost_detector_v2"],
-             "Instagram": ["models/boost_detector_v2_2", "models/boost_detector_v2_1", "models/boost_detector_v2"]}
+# preference order per platform: v2.3 (passed more targets than v2.2 on the fresh-2 day-30 check, plan amendment 6),
+# then v2.2 (followers known at the horizon, amendment 5), then v2.1 (Instagram labels corrected for stale opt-in,
+# amendment 4), then v2
+V2_MODELS = {"Tiktok": ["models/boost_detector_v2_3", "models/boost_detector_v2_2", "models/boost_detector_v2"],
+             "Instagram": ["models/boost_detector_v2_3", "models/boost_detector_v2_2", "models/boost_detector_v2_1",
+                           "models/boost_detector_v2"]}
+HF_VERSIONS = {"v2.2", "v2.3"}     # trained on sql/14 followers known at the horizon
 OPTIN_ORGANIC = 0.90     # Instagram: opt-in organic views >= 90% of public views = measured organic (same cut as the N label)
 
 
@@ -59,7 +65,7 @@ def score(features):
 def score_v2(raw, raw_hf=None):
     """Model v2: the longest horizon a post qualifies for wins (day 60, then day 30, then day 14).
     raw = sql/11 (+ sql/12) output loaded with detector.features_v2.load; raw_hf = the same with sql/14 horizon followers,
-    used for v2.2 models (they were trained on it). Each saved model names its feature set and version."""
+    used for v2.2 and v2.3 models (they were trained on it). Each saved model names its feature set and version."""
     from detector.train_v2 import features
     out, cache = [], {}
     for H in (60, 30, 14):
@@ -69,7 +75,7 @@ def score_v2(raw, raw_hf=None):
             if path is None:
                 continue
             b = joblib.load(path)
-            src = raw_hf if b.get("version") == "v2.2" else raw
+            src = raw_hf if b.get("version") in HF_VERSIONS else raw
             if src is None:
                 raise ValueError(f"{path} needs sql/14 horizon followers (--features-v2-followers)")
             key = (H, b.get("feature_set", "base"), id(src))
@@ -165,9 +171,66 @@ def classify(flags, scores, run_date, series=None):
     return d
 
 
+# Plain decision per post for organic reporting (docs/USER_GUIDE.md). Boosted posts are trimmed from organic averages
+# unless opt-in measures their organic views. Range half-widths come from back-tests against Instagram opt-in truth:
+# +-25% held the true organic count for 91% of high-confidence posts (65 posts, known start; results/reconciliation.json)
+# and 76% (110 posts, view jump; results/boost_start_eval.json); medium 90% (20) and 78% (73); +-50% held 75% of low (32).
+RANGE_PCT = {"measured": 0.0, "high": 0.25, "medium": 0.25, "low": 0.50}
+EVIDENCE_WORDS = {"CONFIRMED_PAID_TAG": "post-ID ad tag", "CONFIRMED_AD_LINK": "linked ad", "MEASURED_OPTIN_GAP": "opt-in gap",
+                  "MEASURED_SOCAPI_GAP": "SocAPI gap", "LOGGED_PAID_DATE_ONLY": "logged paid date"}
+ACTIONS = ["KEEP", "KEEP_ORGANIC_PART", "TRIM", "WAIT", "CHECK"]
+
+
+def add_reporting_action(d):
+    """REPORTING_ACTION: KEEP (no boost: use public views) | KEEP_ORGANIC_PART (boosted, organic measured by opt-in: use
+    ORGANIC_VIEWS_EST) | TRIM (boosted, organic not measured: leave out of organic averages) | WAIT (too early to call) |
+    CHECK (no paid record and no model score). Adds REPORTING_REASON and the ORGANIC_VIEWS_LOW / HIGH range."""
+    d = d.copy()
+    status = d.paid_status
+    conf = d.organic_views_confidence.fillna("").astype(str)
+    note = d["model_note"] if "model_note" in d else pd.Series(None, index=d.index, dtype=object)
+    hz = pd.to_numeric(d["model_horizon"], errors="coerce") if "model_horizon" in d else pd.Series(np.nan, index=d.index)
+    day = hz.map(lambda h: f"day-{int(h)} " if pd.notna(h) else "")
+    boosted = status.isin(PAID)
+    provisional = note.eq(PROVISIONAL_NOTE)
+    new = status.eq("NOT_SCORED") & (pd.to_numeric(d.age_latest, errors="coerce") < 14)
+    ev = d.boost_evidence.map(EVIDENCE_WORDS).where(status != "PAID_PREDICTED", day + "model")
+    est, public = d.organic_views_est, d.views_public_latest
+    conds = [provisional | new, status.eq("NOT_SCORED"), status.isin(["ORGANIC_MEASURED", "ORGANIC_PREDICTED"]),
+             boosted & conf.eq("measured"), boosted]
+    d["reporting_action"] = np.select(conds, ["WAIT", "CHECK", "KEEP", "KEEP_ORGANIC_PART", "TRIM"], None)
+    reason = pd.Series(None, index=d.index, dtype=object)
+    reason[new] = "Under 14 days of data."
+    reason[provisional] = "Day-14 Instagram 'organic' call; the day-30 score can still change it."
+    chk = d.reporting_action.eq("CHECK")
+    reason[chk] = "No paid record and no model score (" + note[chk].fillna("no reason given").astype(str) + "). Decide by hand or leave out."
+    reason[d.reporting_action.eq("KEEP") & status.eq("ORGANIC_MEASURED")] = "No boost: opt-in shows 90% or more of views are organic."
+    m = d.reporting_action.eq("KEEP") & status.eq("ORGANIC_PREDICTED")
+    reason[m] = "No paid record, and the " + day[m] + "model finds no boost."
+    m = d.reporting_action.eq("KEEP_ORGANIC_PART")
+    reason[m] = "Boosted (" + ev[m] + "); opt-in measures the organic views. Report the organic estimate, not public views."
+    m = d.reporting_action.eq("TRIM") & conf.isin(["high", "medium", "low"])
+    reason[m] = "Boosted (" + ev[m] + "); organic views are an estimate (" + conf[m] + " confidence). Leave out of organic averages."
+    m = d.reporting_action.eq("TRIM") & ~conf.isin(["high", "medium", "low"])
+    reason[m] = "Boosted (" + ev[m] + "); organic views cannot be separated. Leave out of organic averages."
+    d["reporting_reason"] = reason
+    pct = conf.map(RANGE_PCT)
+    # pre-boost views are organic, so an estimate built on the pre-boost read never goes below it. Not applied to opt-in
+    # based values: opt-in is the measure, and a few posts have opt-in below the pre-boost public read (source conflict).
+    from_pre = d.organic_views_method.fillna("").str.contains("pre-boost")
+    floor = d.views_before_first_spend.where(from_pre & (d.views_before_first_spend > 0), 0).fillna(0)
+    lo = np.maximum(est * (1 - pct), floor).where(boosted & pct.notna() & est.notna())
+    hi = np.minimum(est * (1 + pct), public.fillna(np.inf)).where(boosted & pct.notna() & est.notna())
+    keep = d.reporting_action.eq("KEEP")
+    d["organic_views_low"] = lo.where(~keep, public).round()
+    d["organic_views_high"] = hi.where(~keep, public).round()
+    return d
+
+
 OUT_COLS = {  # table column -> frame column
     "POST_SCRAPER_REFERENCE_KEY": "psrk", "POST_PLATFORM": "platform", "POST_TYPE": "post_type", "POST_URL": "post_url",
-    "POST_PUBLISHED_DATE": "pub", "PAID_STATUS": "paid_status", "BOOST_EVIDENCE": "boost_evidence",
+    "POST_PUBLISHED_DATE": "pub", "PAID_STATUS": "paid_status",
+    "REPORTING_ACTION": "reporting_action", "REPORTING_REASON": "reporting_reason", "BOOST_EVIDENCE": "boost_evidence",
     "IS_PAID": "is_paid", "PAID_BASIS": "paid_basis",
     "BOOST_START_DATE": "boost_start", "BOOST_START_DETECTED_DATE": "boost_start_detected", "FIRST_SPEND_DATE": "first_spend", "AD_SPEND": "spend",
     "PAID_IMPRESSIONS_IG": "paid_impressions_ig", "PAID_IMPRESSIONS_FB": "paid_impressions_fb",
@@ -176,7 +239,8 @@ OUT_COLS = {  # table column -> frame column
     "MODEL_VERSION": "model_version", "MODEL_NOTE": "model_note",
     "VIEWS_PUBLIC_LATEST": "views_public_latest", "VIEWS_OPTIN_LATEST": "views_private_latest",
     "VIEWS_PUBLIC_PREBOOST": "views_before_first_spend", "PREBOOST_AGE_DAYS": "preboost_age_days", "PREBOOST_SOURCE": "preboost_source",
-    "POST_AGE_DAYS": "age_latest", "ORGANIC_VIEWS_EST": "organic_views_est", "ORGANIC_VIEWS_METHOD": "organic_views_method",
+    "POST_AGE_DAYS": "age_latest", "ORGANIC_VIEWS_EST": "organic_views_est",
+    "ORGANIC_VIEWS_LOW": "organic_views_low", "ORGANIC_VIEWS_HIGH": "organic_views_high", "ORGANIC_VIEWS_METHOD": "organic_views_method",
     "ORGANIC_VIEWS_CONFIDENCE": "organic_views_confidence", "PAID_VIEWS_ON_PLATFORM_EST": "paid_views_on_platform_est",
     "RUN_DATE": "run_date", "UPDATED_AT": "updated_at"}
 
@@ -199,12 +263,15 @@ def to_table(d):
 
 
 def write_parquet(table, path):
+    import pyarrow as pa
     t = table.copy()
     for c in ["POST_PUBLISHED_DATE", "BOOST_START_DATE", "BOOST_START_DETECTED_DATE", "FIRST_SPEND_DATE", "RUN_DATE"]:
-        t[c] = pd.to_datetime(t[c], errors="coerce").dt.date
+        # explicit date32: a column that is empty on the day would otherwise be written as a timestamp
+        t[c] = pd.to_datetime(t[c], errors="coerce").astype("timestamp[ms][pyarrow]").astype(pd.ArrowDtype(pa.date32()))
     t["IS_PAID"] = t["IS_PAID"].astype("boolean")
     for c in ["PAID_IMPRESSIONS_IG", "PAID_IMPRESSIONS_FB", "PAID_PLAYS_IG", "PAID_PLAYS_FB", "VIEWS_PUBLIC_LATEST", "VIEWS_OPTIN_LATEST",
-              "VIEWS_PUBLIC_PREBOOST", "PREBOOST_AGE_DAYS", "POST_AGE_DAYS", "ORGANIC_VIEWS_EST", "PAID_VIEWS_ON_PLATFORM_EST"]:
+              "VIEWS_PUBLIC_PREBOOST", "PREBOOST_AGE_DAYS", "POST_AGE_DAYS", "MODEL_HORIZON_DAYS", "ORGANIC_VIEWS_EST", "ORGANIC_VIEWS_LOW", "ORGANIC_VIEWS_HIGH",
+              "PAID_VIEWS_ON_PLATFORM_EST"]:
         t[c] = pd.to_numeric(t[c], errors="coerce").round().astype("Int64")
     if "POST_URL" in t and t["POST_URL"].isna().all():
         t = t.drop(columns="POST_URL")
@@ -282,7 +349,7 @@ def main():
     ap.add_argument("--optin-live", default=None, help="offline: opt-in fields of the amended sql/05 (psrk|ratio|latest|stale|freeze age|views)")
     ap.add_argument("--tier-changes", default=None, help="offline: posts whose evidence tier the amended sql/05 changes (psrk|tier)")
     ap.add_argument("--features", default="data/detector_dataset_v2.psv", help="offline, --model v1 only: sql/02 output")
-    ap.add_argument("--model", choices=["v2", "v1"], default="v2", help="v2: day 60/30/14 models (TikTok v2, Instagram v2.1)")
+    ap.add_argument("--model", choices=["v2", "v1"], default="v2", help="v2: day 60/30/14 models (first found in V2_MODELS: v2.3, then older)")
     ap.add_argument("--features-v2", default="data/v2_raw.psv", help="offline: sql/11 output (model v2)")
     ap.add_argument("--features-v2-extra", default="data/v2_extra.psv", help="offline: sql/12 output (model v2)")
     ap.add_argument("--features-v2-followers", default="data/v2_followers.psv", help="offline: sql/14 output (model v2.2)")
@@ -334,6 +401,7 @@ def main():
         d = add_model_note_v2(classify(flags, score_v2(raw, raw_hf), pd.Timestamp(a.run_date).date(), series), raw_hf if raw_hf is not None else raw)
     else:
         d = add_model_note(classify(flags, score(features), pd.Timestamp(a.run_date).date(), series), features)
+    d = add_reporting_action(d)
     table = to_table(d)
     os.makedirs("results", exist_ok=True)
     os.makedirs("outputs", exist_ok=True)   # row-level output: git-ignored
@@ -341,6 +409,7 @@ def main():
     table.to_csv(out, index=False)
     print(table.groupby(["POST_PLATFORM", "PAID_STATUS"]).size().to_string())
     print(table.groupby(["POST_PLATFORM", "ORGANIC_VIEWS_CONFIDENCE"]).size().to_string())
+    print(table.groupby(["POST_PLATFORM", "REPORTING_ACTION"]).size().to_string())
     print("wrote", out)
     if a.parquet:
         write_parquet(table, a.parquet)

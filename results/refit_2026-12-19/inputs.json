@@ -1,0 +1,23 @@
+{
+ "pulled": "2026-12-19",
+ "note": "fingerprint of the row-level inputs (files stay private); a rebuild matches only with identical files",
+ "files": {
+  "sql/11": {
+   "rows": 38656,
+   "sha256": "5c6dfe79d3b67ef57f7b3b487d70557e622108bb644e11574637ae8191cfbab2"
+  },
+  "sql/12": {
+   "rows": 38656,
+   "sha256": "616442f4e8bee3bbdd0b53e510f12038de065d7c9ddc1ec53d17691307076330"
+  },
+  "sql/13": {
+   "rows": 8084,
+   "sha256": "f315d35dd6006d9edfb9b013838a1c511752788225bf081f47256a4bb563bec9"
+  },
+  "sql/14": {
+   "rows": 38656,
+   "sha256": "f3e90de65bca027290a246c44281c2b29854f42a54322e238dc4c2570f25172e"
+  }
+ },
+ "packages": "requirements-lock.txt"
+}

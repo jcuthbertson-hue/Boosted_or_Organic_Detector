@@ -163,6 +163,83 @@ def test_view_jump_only_without_a_start_date():
     assert d0.loc["p", "organic_views_method"] == "not separable: boosted before the first public read"
 
 
+def test_reporting_action():
+    """Every scored post gets one plain action; ranges never pass public views or drop below the pre-boost read."""
+    from pipeline.run_daily import ACTIONS, PROVISIONAL_NOTE, add_reporting_action
+    scores = pd.DataFrame({"psrk": ["e", "f", "b", "h", "j"], "platform": ["Tiktok", "Tiktok", "Instagram", "Instagram", "Instagram"],
+                           "model_score": [0.9, 0.1, 0.99, 0.95, 0.2], "model_threshold": [0.53, 0.53, 0.44, 0.5, 0.5],
+                           "model_horizon": [30, 30, 30, 30, 14]})
+    d = classify(flags(), scores, dt.date(2026, 10, 7))
+    d["model_note"] = np.where(d.psrk == "j", PROVISIONAL_NOTE, None)       # Instagram day-14 organic call
+    d.loc[d.psrk == "g", "model_note"] = "no public read in days 0-60"
+    d = add_reporting_action(d).set_index("psrk")
+    act = d.reporting_action
+    assert act.isin(ACTIONS).all() and d.reporting_reason.notna().all()
+    assert act["a"] == "KEEP_ORGANIC_PART" and d.loc["a", "organic_views_low"] == d.loc["a", "organic_views_high"] == 8000
+    assert act["b"] == "TRIM" and "high confidence" in d.loc["b", "reporting_reason"]
+    assert act["c"] == "TRIM" and act["d"] == "TRIM" and "cannot be separated" in d.loc["d", "reporting_reason"]
+    assert act["e"] == "TRIM" and "day-30 model" in d.loc["e", "reporting_reason"]
+    assert act["f"] == "KEEP" and d.loc["f", "organic_views_low"] == d.loc["f", "organic_views_high"] == 100000
+    assert act["g"] == "CHECK" and "no public read" in d.loc["g", "reporting_reason"]
+    assert act["h"] == "KEEP" and act["i"] == "TRIM" and act["j"] == "WAIT"
+    r = d.dropna(subset=["organic_views_low"])
+    assert (r.organic_views_low <= r.organic_views_high).all() and (r.organic_views_high <= r.views_public_latest).all()
+    pre = r.views_before_first_spend.where(r.organic_views_method.str.contains("pre-boost"), 0).fillna(0)
+    assert (r.organic_views_low >= pre.round()).all()
+    assert (r.organic_views_low <= r.organic_views_est).all() and (r.organic_views_est <= r.organic_views_high).all()
+    # source conflict seen in real data: opt-in organic far below the pre-boost public read. Range stays ordered.
+    odd = flags().iloc[[0]].assign(psrk="o", views_private_latest=5000.0, views_before_first_spend=120000.0,
+                                   preboost_age_days=4, views_public_latest=800000.0)
+    o = add_reporting_action(classify(odd, scores.iloc[:0], dt.date(2026, 10, 7))).iloc[0]
+    assert o.reporting_action == "KEEP_ORGANIC_PART" and o.organic_views_low == o.organic_views_high == 5000
+    assert d.loc["b", "organic_views_low"] <= d.loc["b", "organic_views_est"] <= d.loc["b", "organic_views_high"]
+    assert np.isnan(d.loc["d", "organic_views_low"]) and np.isnan(d.loc["j", "organic_views_low"])
+    # a post under 14 days old with no score waits
+    young = flags().iloc[[6]].assign(psrk="y", age_latest=9)
+    y = add_reporting_action(classify(young, scores.iloc[:0], dt.date(2026, 10, 7)))
+    assert y.reporting_action.iloc[0] == "WAIT"
+
+
+def test_table_matches_ddl():
+    """sql/09 INSERT VALUES is positional: the DDL column order must equal OUT_COLS, and MERGE must set every column."""
+    import re
+    ddl = open("sql/09_paid_classification_table.sql").read()
+    create = ddl[ddl.index("CREATE TABLE"):ddl.index("PRIMARY KEY")]
+    cols = re.findall(r"^\s+([A-Z_0-9]+)\s+(?:VARCHAR|NUMBER|DATE|BOOLEAN|FLOAT|TIMESTAMP_NTZ)", create, re.M)
+    assert cols == list(OUT_COLS), (set(cols) ^ set(OUT_COLS))
+    merge = ddl[ddl.index("MERGE INTO"):]
+    upd = merge[merge.index("UPDATE SET"):merge.index("WHEN NOT MATCHED")]
+    ins = re.findall(r"s\.([A-Z_0-9]+)", merge[merge.index("INSERT VALUES"):])
+    assert ins == list(OUT_COLS)
+    keys = {"POST_SCRAPER_REFERENCE_KEY", "POST_PLATFORM"}
+    assert set(re.findall(r"([A-Z_0-9]+) = s\.", upd)) == set(OUT_COLS) - keys
+
+
+def test_parquet_types_match_ddl():
+    """The Parquet file is loaded by column name: each column's type must fit its sql/09 type."""
+    import re
+    import tempfile
+    import pyarrow.parquet as pq
+    from pipeline.run_daily import add_reporting_action, write_parquet
+    scores = pd.DataFrame({"psrk": ["e", "f"], "platform": ["Tiktok", "Tiktok"], "model_score": [0.9, 0.1],
+                           "model_threshold": [0.53, 0.53], "model_horizon": [30, 30]})
+    table = to_table(add_reporting_action(classify(flags(), scores, dt.date(2026, 10, 7))))
+    with tempfile.NamedTemporaryFile(suffix=".parquet") as tmp:
+        write_parquet(table, tmp.name)
+        schema = pq.read_schema(tmp.name)
+    ddl = open("sql/09_paid_classification_table.sql").read()
+    create = ddl[ddl.index("CREATE TABLE"):ddl.index("PRIMARY KEY")]
+    types = dict(re.findall(r"^\s+([A-Z_0-9]+)\s+(VARCHAR|NUMBER\(\d+, *[1-9]\d*\)|NUMBER|DATE|BOOLEAN|FLOAT|TIMESTAMP_NTZ)",
+                            create, re.M))
+    types = {k: "DECIMAL" if v.startswith("NUMBER(") else v for k, v in types.items()}
+    ok = {"VARCHAR": ("string", "large_string", "null"), "NUMBER": ("int64",), "DECIMAL": ("double",), "FLOAT": ("double",),
+          "DATE": ("date32[day]",), "BOOLEAN": ("bool",), "TIMESTAMP_NTZ": ("timestamp",)}
+    bad = [(f.name, types[f.name], str(f.type)) for f in schema
+           if f.name != "POST_URL" and not str(f.type).startswith(ok[types[f.name]])]
+    assert not bad, bad
+    assert set(schema.names) == set(OUT_COLS)
+
+
 if __name__ == "__main__":
     test_boost_start_detect()
     test_view_jump_only_without_a_start_date()
@@ -170,4 +247,7 @@ if __name__ == "__main__":
     test_edge_inputs()
     test_classify()
     test_estimate_never_above_public_and_never_below_preboost()
+    test_reporting_action()
+    test_table_matches_ddl()
+    test_parquet_types_match_ddl()
     print("pipeline tests passed")

@@ -96,7 +96,14 @@ def load():
                 PM=j("results/predict_missing.json") if os.path.exists("results/predict_missing.json") else None,
                 BS=j("results/boost_start_eval.json") if os.path.exists("results/boost_start_eval.json") else None,
                 MR=j("results/missing_research.json") if os.path.exists("results/missing_research.json") else None,
-                F2=j("results/fresh2_eval.json") if os.path.exists("results/fresh2_eval.json") else None)
+                F2=j("results/fresh2_eval.json") if os.path.exists("results/fresh2_eval.json") else None,
+                F30=j("results/fresh2_eval_day30.json") if os.path.exists("results/fresh2_eval_day30.json") else None,
+                F30A=j("results/fresh2_eval_day30_all.json") if os.path.exists("results/fresh2_eval_day30_all.json") else None,
+                RS=j("results/pipeline_run_summary.json") if os.path.exists("results/pipeline_run_summary.json") else None,
+                RB=j("results/rebuild_check.json") if os.path.exists("results/rebuild_check.json") else None,
+                FA=j("results/false_alarms_v2_3_day30.json") if os.path.exists("results/false_alarms_v2_3_day30.json") else None,
+                AC=next((j(os.path.join("results", f)) for f in sorted(os.listdir("results"), reverse=True)
+                         if f.startswith("accuracy_check_") and f.endswith(".json")), None))
 
 
 # ---------------------------------------------------------------- small components
@@ -480,10 +487,12 @@ def waffle(rows):
     return f'<div class="waffle" role="img" aria-label="Paid impressions by placement: {", ".join(f"{r["placement"]} {pct(v / 100, 2)}" for r, v in zip(rows, raw))}">{cells}</div>'
 
 
-def mbars(rows, top=1.0, fmt=pct):
-    """small horizontal bars on one 0-to-top scale: (label, value, color class); the value is printed at the end"""
+def mbars(rows, top=1.0, fmt=pct, tips=None):
+    """small horizontal bars on one 0-to-top scale: (label, value, color class); the value is printed at the end.
+    tips: optional hover / focus text per bar"""
+    tip = lambda i: f' tabindex="0" data-tip="{esc(tips[i])}"' if tips and tips[i] else ""
     return ('<div class="mb">' + "".join(
-        f'<div class="mb-r {c}"><span class="mb-l">{esc(lab)}</span><div class="mb-t"><i class="grow" style="width:{100 * min(v, top) / top:.1f}%;--d:{.1 * i:.1f}s"></i></div>'
+        f'<div class="mb-r {c}"><span class="mb-l">{esc(lab)}</span><div class="mb-t"{tip(i)}><i class="grow" style="width:{100 * min(v, top) / top:.1f}%;--d:{.1 * i:.1f}s"></i></div>'
         f'<b>{fmt(v)}</b></div>' for i, (lab, v, c) in enumerate(rows)) + '</div>')
 
 
@@ -528,6 +537,107 @@ def cols(rows):
     """small columns on a 0-100% scale"""
     return ('<div class="c5">' + "".join(f'<div class="c5-c"><b>{pct(v)}</b><div class="c5-t"><i style="height:{100 * v:.1f}%"></i></div><span>{esc(n)}</span></div>'
                                          for n, v in rows) + '</div>')
+
+
+ACTION_NAMES = {"KEEP": "Keep (organic)", "KEEP_ORGANIC_PART": "Keep the organic part", "TRIM": "Trim (boosted)",
+                "WAIT": "Wait (too young)", "CHECK": "Check (no read)"}
+
+
+def now(D):
+    """Where it stands on the latest data read: what to use, how right the model is on new posts, the caveat, what runs."""
+    RS, F30, F30A, FA, RB, AC = (D.get(k) for k in ("RS", "F30", "F30A", "FA", "RB", "AC"))
+    if not (RS and F30 and F30A):
+        return ""
+    when = day(F30["data_date"], True)
+    pfs = RS["platforms"]
+    # 1. what trimming does
+    rows, tips = [], []
+    for p, lab in PLATFORMS:
+        t = pfs[p]["by_action"].get("TRIM")
+        if not t:
+            continue
+        rows += [(f"{lab}: posts", t["post_share"], ""), (f"{lab}: public views", t["public_view_share"], "i")]
+        tips += [f"{pct(t['post_share'])} of {pfs[p]['posts']:,} {lab} posts are marked Trim (boosted).",
+                 f"Those posts hold {pct(t['public_view_share'])} of all public views on {lab} posts in the window."]
+    head = ["Action", *[lab for _, lab in PLATFORMS]]
+    share = lambda p, a: (f'{pct(pfs[p]["by_action"].get(a, {}).get("post_share", 0))} · '
+                          f'{pct(pfs[p]["by_action"].get(a, {}).get("public_view_share", 0))}')
+    trows = [[esc(ACTION_NAMES.get(a, a)), *[share(p, a) for p, _ in PLATFORMS]] for a in ACTION_NAMES]
+    ig, tt = pfs["Instagram"]["by_action"]["TRIM"], pfs["Tiktok"]["by_action"]["TRIM"]
+    c1 = claim_card("What to use",
+                    f"Trimming boosted posts removes {pct(ig['public_view_share'])} of Instagram views and {pct(tt['public_view_share'])} of TikTok views, "
+                    f"but only {pct(ig['post_share'])} and {pct(tt['post_share'])} of posts.",
+                    mbars(rows, tips=tips) + table(head, trows) + '<p class="bt-cap">Each cell: share of posts · share of public views.</p>',
+                    f"The daily table gives each post one action and a reason (docs/USER_GUIDE.md). {RS['posts']:,} posts published "
+                    f"{day(RS['published'][0], True)} – {day(RS['published'][1], True)}, run on the {day(RS['run_date'], True)} data. "
+                    "Views = public views at the latest read. Source: results/pipeline_run_summary.json.", cls="span2", attrs='id="now-use"')
+    # 2. model on new posts (wider check, day 30)
+    v = "v2.3"
+    m = {p: F30A["sets"][v]["metrics"][f"{p}_h30"] for p, _ in PLATFORMS}
+    trows = [[f'{lab}<span class="sub-l">{m[p]["n"]:,} posts, {m[p]["n_pos"]} paid</span>',
+              num(pct(m[p]["precision"]), f"Of the posts the model called paid, {pct(m[p]['precision'], 1)} were paid."),
+              num(pct(m[p]["recall"]), f"Of the paid posts, the model found {pct(m[p]['recall'], 1)}.")] for p, lab in PLATFORMS]
+    pub = [min(m[p]["published"][0] for p, _ in PLATFORMS if "published" in m[p]),
+           max(m[p]["published"][1] for p, _ in PLATFORMS if "published" in m[p])] if all("published" in m[p] for p, _ in PLATFORMS) else None
+    d30 = F30["sets"]
+    mi = {k: d30[k]["metrics"]["Instagram_h30"] for k in d30}
+    c2 = claim_card("The model on new posts",
+                    f"On posts it never saw, the model is right on {pct(m['Instagram']['precision'])} of Instagram “paid” calls "
+                    f"and {pct(m['Tiktok']['precision'])} on TikTok.",
+                    table(["Platform", "Calls right", "Paid found"], trows),
+                    f"Clean test, day-30 model {v}, posts published {day(pub[0]) + ' – ' + day(pub[1], True) if pub else 'from ' + day(F30A['fresh2_from'], True)}, "
+                    f"labels pulled {when}. {v} replaced v2.2 by the rule set before the test: it passed "
+                    f"{d30['v2.3']['targets_passed']} goals vs {d30['v2.2']['targets_passed']} on the same posts. The margin is one Instagram "
+                    f"post ({mi['v2.3']['tp']} vs {mi['v2.2']['tp']} paid posts found). "
+                    "Source: results/fresh2_eval_day30.json, results/fresh2_eval_day30_all.json.", attrs='id="now-model"')
+    cards = [c1, c2]
+    # 3. the caveat
+    t = (FA or {}).get("platforms", {}).get("Tiktok")
+    if t and t.get("false_alarms"):
+        share = t["top_client_share_of_false_alarms"]
+        vpf = t["median_views_per_follower_day30"]
+        cards.append(claim_card("Caveat that can change the decision",
+                                f"{round(100 * share)} in 100 wrong TikTok “paid” calls come from one client.",
+                                dots100(round(100 * share), "wrong TikTok calls from one client"),
+                                f"{t['false_alarms_top_3_clients'][0]} of {t['false_alarms']} wrong calls. Those posts reach a median "
+                                f"{vpf['false_alarms']:.0f}× their followers by day 30; paid posts {vpf['paid_all']:.0f}×, organic posts "
+                                f"{vpf['organic_not_flagged']:.2f}×. Likely boosts the ad data does not link: UNVERIFIED until the paid team "
+                                f"confirms. Without that client TikTok is {pct(t['without_top_client']['precision'])} right. "
+                                "Source: results/false_alarms_v2_3_day30.json.", attrs='id="now-caveat"'))
+    # 4. label lag
+    lag = (RB or {}).get("fresh2_same_posts_day14", {})
+    if lag:
+        lrows, ltips = [], []
+        for p, lab in PLATFORMS:
+            r = lag.get(f"{p}_h14")
+            if not r:
+                continue
+            lrows += [(f"{lab}: Oct 22 pull", r["paid"][0], ""), (f"{lab}: {day(RB['data_date'])} pull", r["paid"][1], "i")]
+            ltips += [f"{r['paid'][0]} paid labels on {r['posts'][0]} {lab} posts at day 14, data pulled Oct 22.",
+                      f"{r['paid'][1]} paid labels on {r['posts'][1]} {lab} posts, same publish window, data pulled {day(RB['data_date'], True)}."]
+        tk = lag["Tiktok_h14"]
+        cards.append(claim_card("Why young posts score badly",
+                                f"Paid links arrive weeks late: the same TikTok posts had {tk['paid'][0]} paid labels in October and {tk['paid'][1]} in December.",
+                                mbars(lrows, top=max(v for _, v, _ in lrows), fmt=lambda x: f"{x:.0f}", tips=ltips),
+                                "Posts published Sep 25 – Oct 9, day-14 model. More posts qualify on the later pull too. So accuracy is checked "
+                                "on posts 60–120 days old, and a model rebuilt from a new pull is not an exact copy. Source: results/rebuild_check.json.",
+                                attrs='id="now-lag"'))
+    # 5. monthly check and what is not live
+    if AC:
+        a = AC["platforms"]
+        arows = [[f'{lab}<span class="sub-l">{a[p]["posts"]:,} posts, {a[p]["paid"]} paid'
+                  f'{"" if a[p].get("status") == "OK" else " · " + esc(a[p].get("status", ""))}</span>',
+                  pct(a[p]["precision"]), pct(a[p]["recall"])] for p, lab in PLATFORMS if "posts" in a[p]]
+        cards.append(claim_card("What runs, what does not",
+                                "The monthly accuracy check found no drop. The daily run is not live in Snowflake yet.",
+                                table(["Platform", "Calls right", "Paid found"], arows),
+                                f"Monthly check on {day(AC['data_date'], True)}: posts published {day(AC['published'][0])} – {day(AC['published'][1], True)}, "
+                                "day-30 model; it alerts on a drop of more than 10 points. The daily run works from exported files; "
+                                "running it each day needs a Snowflake service account, a write schema and a scheduler (docs/DEPLOY.md). "
+                                f"Source: results/accuracy_check_{AC['data_date']}.json.", attrs='id="now-runs"'))
+    head = (f'<div class="block-head"><div><h2>Where it stands</h2><p class="card-sub">Data read {when}. '
+            "What to use, how often the model is right on new posts, and the one caveat that can change the decision.</p></div></div>")
+    return f'<section id="now" class="block">{head}<div class="grid">{"".join(cards)}</div></section>'
 
 
 def start(D):
@@ -1084,7 +1194,8 @@ def scorecard(D):
         rows.append(grp(f"Newest posts, {day(F2['fresh2_from'])} – {day(F2.get('scored_pub_to', F2['data_date']), True)} · day-14 model · first clean look",
                         "Posts no model has seen (plan amendment 6), scored once on " + day(F2["data_date"], True) + ": "
                         + " and ".join(f"{mk[p]['n']} {lab} ({mk[p]['n_pos']} paid)" for p, lab in PLATFORMS if mk[p])
-                        + ". Same goals as the test rows, judged on the measured value. The day-30 check follows from about Nov 6. "
+                        + ". Same goals as the test rows, judged on the measured value. "
+                        + (f"The day-30 check on {day(D['F30']['data_date'], True)} decided: {D['F30']['decision']['use']} (see Where it stands). " if D.get("F30") else "The day-30 check follows from about Nov 6. ")
                         + ("The v2.3 candidate scored: " + alt_txt + " " if alt_txt else "")
                         + "Decision rule: the version that passes more goals is used; a tie keeps v2.2. Result: " + F2.get("decision", {}).get("use", "v2.2") + "."))
         for key, name, help_, what in (("material_recall", "Large boosts caught", "Same measure, on the newest posts", "large boosts caught"),
@@ -1166,7 +1277,8 @@ def scorecard(D):
                      (f"On posts published {day(F2['fresh2_from'])} – {day(F2.get('scored_pub_to', F2['data_date']))}, Instagram catches {pct(mi['material_recall'])} of large boosts "
                       f"and flags {ti.get('tagged_flagged', 0)} of {ti.get('tagged_posts', 0)} tagged boosts. " if mi else "")
                      + (f"TikTok catches all {mt['n_pos']} paid posts, but {round(100 * (1 - mt['precision']))} in 100 flags are wrong. " if mt else "")
-                     + f"v2.2 stays (tie with v2.3). The day-30 check on the same posts runs from about Nov 6.",
+                     + (f"At day 14 the two versions tied, so v2.2 stayed; the day-30 check on {day(D['F30']['data_date'], True)} picked {D['F30']['decision']['use']}."
+                        if D.get("F30") else "v2.2 stays (tie with v2.3). The day-30 check on the same posts runs from about Nov 6."),
                      f"Plan amendment 6: v2.2 and the v2.3 candidate were scored once on posts no model had seen. Both pass 2 goals, so "
                      f"v2.2 stays. Most Instagram misses are boosts that start in the first days, when there are no views before the boost "
                      f"to compare with. Small samples: {mi['n_pos'] if mi else 0} Instagram and {mt['n_pos'] if mt else 0} TikTok paid posts. "
@@ -1538,9 +1650,10 @@ def faq(D):
           + ("v2.2 is the fourth look at it and the third at the fresh posts "
              if C.get("run") == "v22" else "v2 is the second look at it, and the fresh posts ")
           + f"({C['fresh'][0]} to {C['fresh'][1]}) were scored once per version. Posts published after 2026-09-24 are the next clean test "
-             "(fresh-2): day-14 scores on 2026-10-22 are in Targets; day-30 scores from about 2026-11-06.</li>" if D["C2"] else
+             "(fresh-2): day-14 scores on 2026-10-22 are in Targets; day-30 scores on 2026-12-19 picked v2.3 (Where it stands). "
+             "Re-running the code on the same input files gives the same scores; a new pull changes old labels because paid links arrive late.</li>" if D["C2"] else
           "<ul><li>No paid data in the inputs: only public views, likes, comments, shares and followers from days 0–30.</li>"
-          f"<li>Locked test: trained on posts before {C['test_cutoff']}, tested once on later posts. Re-running the code gives the same scores.</li>")
+          f"<li>Locked test: trained on posts before {C['test_cutoff']}, tested once on later posts. Re-running the code on the same input files gives the same scores.</li>")
          + "<li>Model and threshold chosen on train only, with cross-validation grouped by creator.</li>"
          f"<li>95% intervals resample whole creators ({C['n_boot']:,} draws).</li>"
          "<li>Labels miss some paid posts, so test precision is a floor.</li></ul>"),
@@ -1724,6 +1837,7 @@ table.sct tr:last-child th, table.sct tr:last-child td { border-bottom: 0; }
 .st.no { background: var(--warn-bg); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 30%, transparent); }
 .nw { white-space: nowrap; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sub-l { display: block; font-size: 12px; color: var(--muted); }
 .mini { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; }
 .pbars { display: grid; gap: 14px; }
 .pb { display: grid; gap: 6px; }
@@ -2283,7 +2397,7 @@ def build():
   <div class="top">
     <div class="brand"><span class="mark">{MARK}</span>paid/organic</div>
     <div class="top-right">
-      <nav class="pills" aria-label="Sections">{'<a class="on" href="#start">Answers</a>' if D.get("PM") else ""}<a{'' if D.get("PM") else ' class="on"'} href="#overview">Overview</a><a href="#findings">Findings</a>{'<a href="#equation">Equation</a>' if D.get("EQ") else ""}{'<a href="#targets">Targets</a>' if D["TG"] else ""}<a href="#model">Model</a><a href="#faq">FAQ</a></nav>
+      <nav class="pills" aria-label="Sections">{'<a href="#now">Now</a>' if D.get("RS") else ""}{'<a class="on" href="#start">Answers</a>' if D.get("PM") else ""}<a{'' if D.get("PM") else ' class="on"'} href="#overview">Overview</a><a href="#findings">Findings</a>{'<a href="#equation">Equation</a>' if D.get("EQ") else ""}{'<a href="#targets">Targets</a>' if D["TG"] else ""}<a href="#model">Model</a><a href="#faq">FAQ</a></nav>
       <div class="seg-ctl theme" role="group" aria-label="Color theme"><button type="button" data-theme-btn="light" aria-pressed="true" aria-label="Light mode">{SUN}<span>Light</span></button><button type="button" data-theme-btn="dark" aria-pressed="false" aria-label="Dark mode">{MOON}<span>Dark</span></button></div>
     </div>
   </div>
@@ -2291,6 +2405,7 @@ def build():
     <div><h1>Paid vs Organic</h1>{'<p class="lede">Can we split a boosted post&#8217;s views into organic and paid? Answers first, proof below.</p>' if D.get("PM") else ""}</div>
     <div class="dates"><span class="vs">Paid posts tracked</span><span tabindex="0" data-tip="{esc(f"Daily reads of {R['panel']['posts']} paid Instagram posts, used to test whether total minus paid equals organic.")}">{CAL}{day(R['panel']['obs_from'], True)} – {day(R['panel']['obs_to'], True)}</span><span class="vs">Model test posts</span><span tabindex="0" data-tip="Posts published in this window were kept out of training and scored once per model version.">{CAL}{day(t0)} – {day(t1, True)}</span></div>
   </div>
+  {now(D)}
   {start(D)}
   {overview(D)}
   {findings(D)}
@@ -2298,7 +2413,7 @@ def build():
   {targets(D)}
   {model(D)}
   {faq(D)}
-  <footer><span>Aggregates only. Data read 2026-10-07. Typical = median.</span><a href="{REPO}">Code and SQL on GitHub</a></footer>
+  <footer><span>Aggregates only. Data read 2026-10-07; “Where it stands” and the newest-post checks read {day(D["F30"]["data_date"], True) if D.get("F30") else "later"}. Typical = median.</span><a href="{REPO}">Code and SQL on GitHub</a></footer>
 </div></div>
 <div id="tip" role="tooltip" hidden></div>
 <script>{JS}</script>

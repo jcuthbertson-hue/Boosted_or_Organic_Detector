@@ -147,3 +147,40 @@ on train before this (fit only, no test scoring).
 - Missed Instagram boosts are mostly boosts that start at publish (6 of 8 tagged boosts started on day 0-8 and were
   missed); no change is made on the strength of this look, so it stays a clean result.
 
+
+### Fresh-2 result, day 30 (2026-12-19)
+
+Data pulled 2026-12-19 (sql/11-15 and the sql/05 flags, all posts, into data/fresh2/). One change from the plan,
+recorded in the result file (`models_note`) when it was scored: the October model files were lost with an old container, so v2.2 and v2.3 were refit from the same
+recipes on train posts (published before 2026-07-01) from the new pull (`train_v2 --v22/--v23 --final --fit-only`,
+`results/refit_2026-12-19/`), then scored once. The refit is not an exact copy of October (`results/rebuild_check.json`):
+- Train labels changed after October because paid links arrive late (TikTok day 14: 976 posts with 240 paid, now 1,097
+  with 295). Thresholds are re-chosen on train, so they move too.
+- TikTok day-30 v2.2: October picked leaves=31 from an exact cross-validation tie, before the fixed tie-break (commit
+  f7ebe05); the refit picks leaves=15 by that rule.
+
+Decision set: the same posts as the day-14 look (published 2026-09-25 to 2026-10-09), day-30 model
+(`results/fresh2_eval_day30.json`, role "decision"). TikTok 248 posts (48 paid), Instagram 251 (57 paid).
+- v2.2: TikTok precision 76.8%, recall 89.6%, F1 0.827; Instagram precision 96.1%, large boosts caught 89.1%, F1 0.907.
+- v2.3: TikTok the same calls; Instagram precision 94.3%, large boosts caught 90.9% (50 of 55 vs 49 of 55), F1 0.909.
+- Targets passed: v2.2 3 (Instagram C2, C3; TikTok C4), v2.3 4 (adds Instagram C1). **v2.3 is used** from 2026-12-19
+  (`pipeline/run_daily.py` V2_MODELS). The margin is one post; the two are practically the same model.
+- C6 missed on both platforms by both versions: tagged paid posts flagged TikTok 22 of 25, Instagram 13 of 16.
+
+Two other reads of the same pull, not used for the decision:
+- Wider check (`results/fresh2_eval_day30_all.json`): every eligible fresh-2 post (day 30: published to 2026-11-21).
+  Tie, 4 and 4. v2.3 day 30: Instagram 1,026 posts (312 paid), precision 95.7%, recall 84.6%; TikTok 769 (175 paid),
+  71.0% and 88.0%.
+- Label lag (`results/fresh2_eval_day14_rescore.json`): the day-14 look re-scored. TikTok paid labels went from 10 to 27
+  (tagged posts 0 to 15), Instagram from 27 to 33. Accuracy on young posts is graded against an incomplete answer key.
+
+Looked at after the decision, no change made on its strength: 45 of 63 TikTok false alarms (v2.3, day 30, wider check)
+are from one client (466 of the 769 TikTok posts). Those posts reach a median 21.8x followers by day 30 (paid posts
+4.2x, organic posts not flagged 0.04x), which points to boosts the ad data does not link. UNVERIFIED until the paid team
+confirms. Without that client: precision 87.2%, recall 85.4% (`results/false_alarms_v2_3_day30.json`).
+
+After this look fresh-2 is used. From here:
+- Monitoring only: `detector/accuracy_check.py` each month on posts 60-120 days old (no model choice is made on it).
+  2026-12-19: Instagram precision 93.8%, recall 82.6% (411 posts, 109 paid); TikTok 78.5% and 89.9% (353, 69): no alert.
+- A new model needs a new clean set (posts published after 2026-12-19) and a rule written here before it is scored.
+- Training files are frozen with each refit (SHA-256 in `results/refit_<date>/inputs.json`) so a model can be rebuilt.

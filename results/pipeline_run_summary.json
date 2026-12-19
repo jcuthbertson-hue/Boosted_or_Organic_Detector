@@ -1,0 +1,115 @@
+{
+ "run_date": "2026-12-19",
+ "scope": "Instagram and TikTok campaign posts published 2026-09-25 or later (offline run on a 2026-12-19 pull)",
+ "posts": 9570,
+ "published": [
+  "2026-09-25",
+  "2026-12-18"
+ ],
+ "platforms": {
+  "Instagram": {
+   "posts": 5798,
+   "by_action": {
+    "CHECK": {
+     "posts": 386,
+     "post_share": 0.067,
+     "public_view_share": 0.047
+    },
+    "KEEP": {
+     "posts": 3254,
+     "post_share": 0.561,
+     "public_view_share": 0.26
+    },
+    "KEEP_ORGANIC_PART": {
+     "posts": 419,
+     "post_share": 0.072,
+     "public_view_share": 0.142
+    },
+    "TRIM": {
+     "posts": 572,
+     "post_share": 0.099,
+     "public_view_share": 0.468
+    },
+    "WAIT": {
+     "posts": 1167,
+     "post_share": 0.201,
+     "public_view_share": 0.083
+    }
+   },
+   "by_paid_status": {
+    "ORGANIC_PREDICTED": 2537,
+    "ORGANIC_MEASURED": 1287,
+    "NOT_SCORED": 983,
+    "PAID_MEASURED": 508,
+    "PAID_PREDICTED": 185,
+    "PAID_CONFIRMED": 170,
+    "PAID_LOGGED": 128
+   },
+   "by_organic_confidence": {
+    "measured": 419,
+    "none": 171,
+    "low": 157,
+    "high": 127,
+    "medium": 117
+   },
+   "boosted_with_organic_range": 0.827,
+   "model_versions": {
+    "boost_detector_v2.3 (day 30, train < 2026-07-01)": 1913,
+    "boost_detector_v2.3 (day 60, train < 2026-07-01)": 1477,
+    "boost_detector_v2.3 (day 14, train < 2026-07-01)": 1034
+   },
+   "range_checks": {
+    "low_above_high": 0,
+    "high_above_public": 0
+   }
+  },
+  "Tiktok": {
+   "posts": 3772,
+   "by_action": {
+    "CHECK": {
+     "posts": 36,
+     "post_share": 0.01,
+     "public_view_share": 0.014
+    },
+    "KEEP": {
+     "posts": 2467,
+     "post_share": 0.654,
+     "public_view_share": 0.031
+    },
+    "TRIM": {
+     "posts": 611,
+     "post_share": 0.162,
+     "public_view_share": 0.942
+    },
+    "WAIT": {
+     "posts": 658,
+     "post_share": 0.174,
+     "public_view_share": 0.013
+    }
+   },
+   "by_paid_status": {
+    "ORGANIC_PREDICTED": 2467,
+    "NOT_SCORED": 694,
+    "PAID_CONFIRMED": 247,
+    "PAID_PREDICTED": 204,
+    "PAID_LOGGED": 160
+   },
+   "by_organic_confidence": {
+    "low": 246,
+    "medium": 141,
+    "none": 113,
+    "high": 111
+   },
+   "boosted_with_organic_range": 0.815,
+   "model_versions": {
+    "boost_detector_v2.3 (day 30, train < 2026-07-01)": 1188,
+    "boost_detector_v2.3 (day 60, train < 2026-07-01)": 1124,
+    "boost_detector_v2.3 (day 14, train < 2026-07-01)": 736
+   },
+   "range_checks": {
+    "low_above_high": 0,
+    "high_above_public": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "version": "v2.3",
+ "horizon_days": 30,
+ "set": "fresh-2 wider check (every eligible post published 2026-09-25 or later)",
+ "note": "read after the decision; no model change is made on it. Client ids are never written.",
+ "platforms": {
+  "Tiktok": {
+   "posts": 769,
+   "paid": 175,
+   "flagged": 217,
+   "false_alarms": 63,
+   "precision": 0.71,
+   "recall": 0.88,
+   "clients_with_false_alarms": 5,
+   "false_alarms_top_3_clients": [
+    45,
+    13,
+    3
+   ],
+   "top_client_share_of_false_alarms": 0.714,
+   "without_top_client": {
+    "posts": 303,
+    "paid": 144,
+    "precision": 0.872,
+    "recall": 0.854
+   },
+   "top_client_posts": 466,
+   "top_client_paid_labels": 31,
+   "median_views_per_follower_day30": {
+    "false_alarms": 21.83,
+    "true_paid_flagged": 5.37,
+    "paid_all": 4.18,
+    "organic_all": 0.05,
+    "organic_not_flagged": 0.04
+   }
+  },
+  "Instagram": {
+   "posts": 1026,
+   "paid": 312,
+   "flagged": 276,
+   "false_alarms": 12,
+   "precision": 0.957,
+   "recall": 0.846,
+   "clients_with_false_alarms": 8,
+   "false_alarms_top_3_clients": [
+    4,
+    2,
+    1
+   ],
+   "top_client_share_of_false_alarms": 0.333,
+   "without_top_client": {
+    "posts": 726,
+    "paid": 226,
+    "precision": 0.959,
+    "recall": 0.819
+   },
+   "top_client_posts": 300,
+   "top_client_paid_labels": 86,
+   "median_views_per_follower_day30": {
+    "false_alarms": 0.13,
+    "true_paid_flagged": 4.12,
+    "paid_all": 3.15,
+    "organic_all": 0.12,
+    "organic_not_flagged": 0.12
+   }
+  }
+ }
+}

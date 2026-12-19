@@ -9,6 +9,28 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
 
 **Full report with every chart and metric:** `reports/boost_report.html` (built by `python3 -m reports.build_report`).
 
+## Status 2026-12-19: what to use, and how far to trust it
+
+1. **Use the daily table's `REPORTING_ACTION`, not the raw score.** One plain action per post: `KEEP` (organic),
+   `KEEP_ORGANIC_PART` (organic part measured), `TRIM` (boosted), `WAIT` (too young), `CHECK` (no read). Each row has
+   a reason and a likely organic range. How to read it: `docs/USER_GUIDE.md`.
+2. **Trimming removes most of the views, not most of the posts.** Posts published 2026-09-25 to 2026-12-18: Instagram
+   `TRIM` is 10% of posts but 47% of public views; TikTok 16% of posts, 94% of views
+   (`results/pipeline_run_summary.json`). Report organic averages without those posts, and say so.
+3. **The model is right most of the time on new posts, but less on TikTok.** Clean test (posts it never saw, published
+   2026-09-25 to 2026-11-21, day 30, labels pulled 2026-12-19): Instagram 96% of "paid" calls right, 85% of paid posts
+   found; TikTok 71% right, 88% found (`results/fresh2_eval_day30_all.json`).
+4. **Caveat that can change the decision:** 45 of TikTok's 63 wrong "paid" calls are from one client whose flagged
+   posts reach a median 22x followers (confirmed paid: 4x). These are likely boosts the ad data does not link
+   (UNVERIFIED; the paid team can confirm). Without that client TikTok is 87% right
+   (`results/false_alarms_v2_3_day30.json`).
+5. **Not live yet.** The full run works from exported files (9,570 posts, about 30 seconds). Running it in Snowflake
+   each day needs a service account, a write schema and a scheduler: `docs/DEPLOY.md`.
+
+Model in use: **v2.3** (`docs/MODEL_CARD.md`), chosen over v2.2 by the rule written before the test. The two are
+practically the same model. A monthly check on posts whose paid labels have settled found no drop on 2026-12-19
+(`results/accuracy_check_2026-12-19.json`).
+
 ## Bottom line (data read 2026-10-07)
 
 The question: if we take the views on the platform and subtract one paid metric from the unified paid table, do we get
@@ -26,7 +48,7 @@ organic views? We tested every paid metric against Instagram opt-in views, which
 4. **The paid team's post-ID tag is the best proof of paid** (`PAID_MEDIA_UNIFIED.ext_p3_organic_post_id`, Sep 2026+).
    Our Meta ad-name rule finds 21 of 21 tagged Instagram posts. The TikTok Spark item-id link finds 6 of 9 tagged
    TikTok posts, and 0 of the 3 that are tracked campaign posts.
-5. **Where no paid record exists, the model (v2.2) meets 4 of 6 goals set before the test** (locked test of later
+5. **Where no paid record exists, the model (v2.2; v2.3 since 2026-12-19, see Status) meets 4 of 6 goals set before the test** (locked test of later
    posts, day-30 model). TikTok: 91.6% of large boosts caught at 93.8% precision, F1 0.927 (target 0.93). Instagram:
    90.4% caught at 93.9% precision (target 90%; 95% interval 83-96%), F1 0.89. The weak spot is the day-14 Instagram
    model (F1 0.797 vs 0.892 at day 30, same 505 posts; goal: within 0.05). The first Instagram result (83%) was held
@@ -58,6 +80,8 @@ development (TikTok v2, Instagram v2.1), refit with labels corrected for frozen 
 each horizon (an independent audit found the earlier follower count looked past the model day). Scorecard:
 `results/model_v2_2_targets.json`; every output: `results/classification_metrics_v2_2.json`. Earlier runs stay in
 `results/model_v2_targets.json` (v2) and `results/model_v2_1_targets.json` (v2.1).
+**Since 2026-12-19 the daily run uses v2.3** (fresh-2 day-30 result, below). The locked-test numbers in this section
+are v2.2, as scored in October.
 
 | Target | TikTok (v2.2) | Instagram (v2.2) |
 |---|---|---|
@@ -87,6 +111,25 @@ Coverage (C4): 99.8% of posts at least 14 days old with a public read by day 7 g
   no views before the boost, there is no jump to see. This matches the known limit of day-14 Instagram calls (C4, above).
 - These are day-14 scores on small samples (10 TikTok and 27 Instagram paid posts), so the ranges are wide. The day-30
   check on the same posts runs from about 2026-11-06 and decides the version.
+
+**Fresh-2, day 30 (scored 2026-12-19): the decision.** Same posts (published 2026-09-25 to 2026-10-09), day-30 model,
+labels pulled 2026-12-19. The October model files were lost with an old container, so both versions were refit from the
+same recipes on train posts from the 2026-12-19 pull (`results/refit_2026-12-19/`). `results/fresh2_eval_day30.json`.
+
+| Day-30 model on fresh-2 | TikTok (248 posts, 48 paid) | Instagram (251 posts, 57 paid) |
+|---|---|---|
+| Large boosts caught (goal 90%) | 89.6% both | v2.2 89.1%, **v2.3 90.9%** |
+| Flags that are really paid (goal 90%) | 76.8% both | v2.2 96.1%, v2.3 94.3% |
+| F1 | 0.827 both | 0.907 / 0.909 |
+| Calibration error (goal 0.05) | 0.069 / 0.073 | 0.024 / 0.033 |
+| Day-14 F1 (C4: within 0.05 of day 30) | 0.772 / 0.793 | 0.833 both |
+| Tagged paid posts flagged (C6: all) | 22 of 25 | 13 of 16 |
+
+- v2.3 passes 4 goals (Instagram C1, C2, C3; TikTok C4), v2.2 passes 3. **v2.3 is used.** The difference is one
+  Instagram post (C1: 50 vs 49 of 55 large boosts caught). On all eligible fresh-2 posts the two tie (4 and 4).
+- TikTok precision fell from 94% (locked test) to 77%. Most wrong flags come from one client (Status, item 4).
+- Labels arrive late. On the same posts at day 14, TikTok had 10 paid labels in October and 27 in December
+  (`results/rebuild_check.json`). Fresh-2 is now used; a new model needs a new clean set.
 C1 and C2 sit within half a point of their lines on both platforms; that is inside the noise of one test set. A
 month-by-month check inside the training period (`results/month_folds.json`; train on earlier posts, score the next
 month, Mar-Jun 2026) shows how large that noise is: TikTok day-30 F1 0.90-0.97, Instagram day-30 0.75-0.90, Instagram
@@ -131,22 +174,28 @@ feature tried on train moved day-30 Instagram past about 87% (`results/ig_miss_a
   applied to held-out posts. The locked
   test was used once for v1, once for v2, once after the label fix and once after the leak repair (fourth look); the
   fresh posts three times. The clean test since then is fresh-2 (posts published after 2026-09-24): day 14 scored once on
-  2026-10-22 (above), day 30 from about 2026-11-06.
+  2026-10-22, day 30 once on 2026-12-19 (decided v2.3; above).
 - **Locked test by time** (train before 2026-07-01). Model family (13 candidates) and threshold chosen on train only,
-  with 5-fold CV grouped by creator. Re-running the code reproduces the test scores exactly.
+  with 5-fold CV grouped by creator. Re-running the code on the same input files reproduces the test scores exactly.
+  A new pull does not: paid links arrive weeks late, so old labels change (TikTok day-14 train: 240 paid posts in
+  October, 295 in December; `results/rebuild_check.json`). The input files' SHA-256 values are saved with each refit
+  (`results/refit_2026-12-19/inputs.json`).
+- **Monitoring.** `detector/accuracy_check.py` scores posts 60-120 days old each month and alerts on a drop of more than
+  10 points. Tests and a leak check run on every push (`.github/workflows/tests.yml`).
 - **Organic truth** = Instagram opt-in views (equal to public before a boost: ratio 1.001, 117 posts). The organic curve
   is built from unboosted posts only; fitted factors use leave-one-out; the curve back-test uses a creator split.
 - **Uncertainty:** creator-cluster bootstrap for classifier intervals; 2,000 random 10-post groups for campaign errors.
 - Details and caveats: `docs/VALIDATION.md`.
 
-## Daily paid classification table (scaffold)
+## Daily paid classification table
 
 `pipeline/run_daily.py` runs `sql/05` (evidence + organic inputs; Instagram opt-in evidence uses the last read where
 opt-in still changed), marks Instagram posts with live opt-in >= 90% of public views as `ORGANIC_MEASURED`, scores the other posts with no evidence (longest model the post's data allows: day 60,
 then 30, then 14), adds the organic
-estimate (`reconcile/estimate.py`), and MERGEs into `PAID_CLASSIFICATION__POST` (`sql/09`). The logic is tested offline
-(`python3 -m tests.test_pipeline`). The Snowflake read/write path is NOT tested yet: it needs a service account and a
-schema we may write to.
+estimate (`reconcile/estimate.py`) with a likely range, sets `REPORTING_ACTION`, and MERGEs into
+`PAID_CLASSIFICATION__POST` (`sql/09`). The logic is tested offline (`python3 -m tests.test_pipeline`), and the full run
+has worked end to end from exported files (2026-12-19). The Snowflake read/write path is NOT tested yet: it needs a
+service account and a schema we may write to (`docs/DEPLOY.md`).
 
 ## All-post export (Parquet)
 
@@ -160,11 +209,13 @@ To put it in Snowflake, run `sql/10_sandbox_test_load.sql` in a worksheet: it lo
 
 | Column | Meaning |
 |---|---|
+| `REPORTING_ACTION`, `REPORTING_REASON` | what to do with the post in an organic report (`KEEP`, `KEEP_ORGANIC_PART`, `TRIM`, `WAIT`, `CHECK`) and why, in plain words (`docs/USER_GUIDE.md`) |
 | `IS_PAID` | True / False; empty when the post has no paid record and the model could not score it |
 | `PAID_BASIS` | `evidence` (tag, ad link, opt-in or SocAPI gap, opt-in >= 90% organic, manual date) or `model` |
 | `PAID_STATUS`, `BOOST_EVIDENCE` | status and the strongest proof tier |
 | `MODEL_SCORE`, `MODEL_THRESHOLD`, `MODEL_HORIZON_DAYS`, `MODEL_NOTE` | 0-1 score from the day-60, 30 or 14 model, cut-off from train, which model; note = reason when there is no score, or "provisional" for a day-14 Instagram "organic" |
 | `ORGANIC_VIEWS_EST`, `ORGANIC_VIEWS_METHOD`, `ORGANIC_VIEWS_CONFIDENCE` | organic views: opt-in measured; opt-in at the freeze x organic curve when opt-in stopped updating; or pre-boost read x organic curve (known start date, or start found from the view jump) |
+| `ORGANIC_VIEWS_LOW`, `ORGANIC_VIEWS_HIGH` | likely range: measured = the value; high and medium confidence +/-25%; low +/-50%; never above public views, never below the pre-boost read the estimate grew from |
 | `PAID_VIEWS_ON_PLATFORM_EST` | public views - organic estimate (Instagram: paid views served on Instagram) |
 | `VIEWS_PUBLIC_PREBOOST`, `PREBOOST_AGE_DAYS`, `PREBOOST_SOURCE` | the pre-boost read the estimate used, and where it came from: `known start date` or `view jump` |
 | `BOOST_START_DATE`, `BOOST_START_DETECTED_DATE` | known start (first spend or manual paid date); for `view jump`, the earliest day the boost can have started |
@@ -197,7 +248,7 @@ Caveat: TikTok organic after a boost still has no ground truth; the TikTok check
 ## How to run
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-lock.txt    # exact versions the 2026-12-19 results used (Python 3.13); requirements.txt = ranges
 # exports (Snowflake -> data/, git-ignored): sql/02 -> data/detector_dataset_v2.psv, sql/06 -> data/recon_panel_ig_full.psv,
 # sql/08 -> data/tagged_paid_posts.csv
 python3 -m detector.train_eval        # train, select, test once; models/ + results/detector_report.json
@@ -216,14 +267,21 @@ python3 -m detector.optin_staleness_summary   # -> results/optin_staleness.json
 # leak repair (plan amendment 5; sql/14 -> data/v2_followers.psv): same configurations, refit
 python3 -m detector.train_v2 --v22 --final && python3 -m detector.v2_targets --v22 && python3 -m detector.evaluate_v2 --v22
 python3 -m detector.month_folds       # month-by-month noise and learning curve, training period only -> results/month_folds.json
-python3 -m detector.fresh2_eval --data data/fresh2 --data-date <date>   # next clean test (posts after 2026-09-24)
+python3 -m detector.fresh2_eval --data data/fresh2 --data-date <date>   # clean test (posts after 2026-09-24)
+# 2026-12-19 refit and fresh-2 day 30 (plan amendment 6; the October model files were lost)
+python3 -m detector.train_v2 --v22 --final --fit-only && python3 -m detector.train_v2 --v23 --final --fit-only
+python3 -m detector.fresh2_eval --data-date 2026-12-19 --pub-to 2026-10-09 --out results/fresh2_eval_day30.json
+python3 -m detector.fresh2_eval --data-date 2026-12-19 --role "wider check" --out results/fresh2_eval_day30_all.json
+python3 -m detector.rebuild_check --data-date 2026-12-19      # October vs December, label lag -> results/rebuild_check.json
+python3 -m detector.accuracy_check --data-date 2026-12-19     # monthly check -> results/accuracy_check_<date>.json
 python3 -m reconcile.analyze          # subtraction test on Instagram -> results/reconciliation.json
 python3 -m reconcile.analyze_tiktok   # TikTok + curve back-test -> results/reconciliation_tiktok.json
 python3 -m reconcile.boost_start_eval # view-jump start test (sql/15 -> data/view_series.psv) -> results/boost_start_eval.json
 python3 -m reconcile.missing        # predict the parts we do not measure + daily-table coverage -> results/predict_missing.json
 python3 -m reports.build_report       # reports/boost_report.html
 python3 -m tests.test_pipeline        # offline checks of the daily pipeline logic
-python3 -m pipeline.run_daily --flags data/flags.csv --features-v2 data/v2_raw.psv   # offline daily run (flags = amended sql/05 output)
+python3 -m pipeline.run_daily --flags data/flags.csv --series data/view_series.psv --run-date <date>   # offline daily run
+python3 -m pipeline.summarize_run outputs/paid_classification_<date>.csv --scope "<which posts>"   # aggregates only
 ```
 
 | File | Purpose |
@@ -244,8 +302,11 @@ python3 -m pipeline.run_daily --flags data/flags.csv --features-v2 data/v2_raw.p
 | `sql/14_v2_horizon_followers.sql` | Follower count known at day 14 / 30 / 60 (v2.2 leak repair) |
 | `sql/15_view_series.sql` | Daily public views, days 0-90, for the view-jump boost start |
 | `docs/IMPROVEMENT_PLAN.md` | v2 targets and every change, logged before the held-out evaluation |
+| `docs/USER_GUIDE.md` | How to read and use the daily table (for reporting teams) |
+| `docs/MODEL_CARD.md` | The model in use: inputs, labels, results on new posts, known limits |
+| `docs/DEPLOY.md` | What is needed to run it daily in Snowflake, checks, monthly check, retrain and rollback |
 | `reconcile/` | Subtraction test, TikTok check, organic curve, production organic estimate, coverage from the daily table |
 | `detector/` | Features, train / test protocol, full evaluation, scoring |
-| `pipeline/`, `tests/` | Daily run scaffold and its offline tests |
+| `pipeline/`, `tests/` | Daily run, run summary and offline tests (`.github/workflows/tests.yml` runs them on every push) |
 | `reports/` | HTML report builder and output |
 | `llm/` | LLM prompt, scorer, local-model harness |

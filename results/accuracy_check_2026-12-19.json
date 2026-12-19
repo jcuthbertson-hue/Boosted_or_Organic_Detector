@@ -1,0 +1,56 @@
+{
+ "data_date": "2026-12-19",
+ "published": [
+  "2026-09-25",
+  "2026-10-20"
+ ],
+ "horizon_days": 30,
+ "platforms": {
+  "Instagram": {
+   "model": "v2.3",
+   "posts": 411,
+   "paid": 109,
+   "precision": 0.938,
+   "recall": 0.826,
+   "f1": 0.878,
+   "precision_ci95": [
+    0.886,
+    0.98
+   ],
+   "recall_ci95": [
+    0.752,
+    0.886
+   ],
+   "baseline": {
+    "precision": 0.957,
+    "recall": 0.846,
+    "source": "results/fresh2_eval_day30_all.json"
+   },
+   "alerts": [],
+   "status": "OK"
+  },
+  "Tiktok": {
+   "model": "v2.3",
+   "posts": 353,
+   "paid": 69,
+   "precision": 0.785,
+   "recall": 0.899,
+   "f1": 0.838,
+   "precision_ci95": [
+    0.691,
+    0.871
+   ],
+   "recall_ci95": [
+    0.821,
+    0.962
+   ],
+   "baseline": {
+    "precision": 0.71,
+    "recall": 0.88,
+    "source": "results/fresh2_eval_day30_all.json"
+   },
+   "alerts": [],
+   "status": "OK"
+  }
+ }
+}
