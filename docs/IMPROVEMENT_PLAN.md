@@ -196,3 +196,24 @@ After this look fresh-2 is used. From here:
   Those posts are also in the clean test, so this first run cannot show a drop; posts outside it enter from February 2027.
 - A new model needs a new clean set (posts published after 2026-12-19) and a rule written here before it is scored.
 - Training files are frozen with each refit (SHA-256 in `results/refit_<date>/inputs.json`) so a model can be rebuilt.
+
+### Blind check by the paid team (rule written 2026-12-19, before any answer)
+
+Purpose: an outside check of the TikTok caveat that our own data cannot settle. The paid team gets 40 TikTok posts from
+the client with most false alarms (v2.3, day 30, wider check), shuffled, with no group shown:
+- 20 false alarms (model said paid, no paid record), drawn at random from the 45;
+- 10 confirmed paid posts (ad-linked) and 10 organic posts (model said organic), as controls.
+
+Question per post: "Was this post boosted or promoted? (Yes / No / Not sure)", and if yes, how and from which account.
+The answer key stays private (it holds post ids). `detector/blind_check.py` scores the returned sheet and writes counts
+only to `results/blind_check_<date>.json`. Rule, applied in this order:
+1. Every post needs an answer, else "incomplete".
+2. Method check: at least 8 of the 10 confirmed paid posts marked "Yes", else "inconclusive" (the lookup misses known
+   boosts). More than 2 of the 10 organic controls marked "Yes" is reported as a flag (our organic labels may miss boosts).
+3. More than 5 of the 20 false alarms "Not sure": "inconclusive".
+4. 14 or more of the 20 false alarms "Yes": mostly boosts our data misses. Add the route they name as a label source,
+   re-label, and re-test on a new clean set.
+5. 6 or fewer "Yes": mostly organic hits. The model over-flags viral organic TikTok posts; keep the caveat in reports and
+   add a viral-hit rule, tested on a new clean set.
+6. 7 to 13 "Yes": mixed. Report both shares; neither reading holds alone.
+No model or threshold changes on the result alone; any change goes through a new clean test.

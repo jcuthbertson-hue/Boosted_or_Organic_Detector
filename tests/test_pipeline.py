@@ -267,7 +267,28 @@ def test_run_checks():
     assert not cb["all_run_checks_passed"]
 
 
+def test_blind_check_rule():
+    """The pre-registered rule for the paid team's blind check gives the verdict it names."""
+    from detector.blind_check import ANSWER_COL, score
+    key = pd.DataFrame({"check_id": [f"T{i:02d}" for i in range(40)], "grp": ["FA"] * 20 + ["TP"] * 10 + ["TN"] * 10})
+    def answers(fa_yes, tp_yes, fa_unsure=0):
+        a = (["Yes"] * fa_yes + ["Not sure"] * fa_unsure + ["No"] * (20 - fa_yes - fa_unsure)
+             + ["yes"] * tp_yes + ["no"] * (10 - tp_yes) + ["No"] * 10)
+        return pd.DataFrame({"Check ID": key.check_id, ANSWER_COL: a})
+    assert score(answers(15, 9), key)["verdict"].startswith("mostly boosts")
+    assert score(answers(5, 10), key)["verdict"].startswith("mostly organic")
+    assert score(answers(10, 10), key)["verdict"].startswith("mixed")
+    assert score(answers(18, 7), key)["verdict"].startswith("inconclusive")              # lookup misses known boosts
+    assert score(answers(10, 10, fa_unsure=6), key)["verdict"].startswith("inconclusive")
+    e = score(answers(20, 10), key)["estimate_tiktok_precision_if_share_holds"]["value"]
+    assert abs(e - 1.0) < 1e-9                                                             # all false alarms paid
+    blank = answers(15, 9)
+    blank.loc[0, ANSWER_COL] = None
+    assert score(blank, key)["verdict"].startswith("incomplete")
+
+
 if __name__ == "__main__":
+    test_blind_check_rule()
     test_run_checks()
     test_boost_start_detect()
     test_view_jump_only_without_a_start_date()

@@ -26,7 +26,8 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
    Ads that our link misses do not explain them: 92% of the client's creator-video ad spend already links to a tracked
    post, and the unlinked ads match at most 3 of the 45 posts (`results/unlinked_ads_check_2026-12-19.json`). So they
    were paid through a route the warehouse does not hold, or they are real organic hits. UNVERIFIED: only the paid team
-   can confirm. Without that client TikTok is 87% right (`results/false_alarms_v2_3_day30.json`).
+   can confirm; a 40-post blind check for them is ready, with its rule written first (`docs/IMPROVEMENT_PLAN.md`,
+   `detector/blind_check.py`). Without that client TikTok is 87% right (`results/false_alarms_v2_3_day30.json`).
 5. **Not live yet.** The full run works from exported files (9,570 posts; after-run checks 1, 2, 3 and 5 passed, check
    4 needs an earlier run: `results/pipeline_run_summary.json`). Running it in Snowflake
    each day needs a service account, a write schema and a scheduler: `docs/DEPLOY.md`.
