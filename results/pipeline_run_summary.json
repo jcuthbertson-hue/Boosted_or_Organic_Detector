@@ -111,5 +111,26 @@
     "high_above_public": 0
    }
   }
+ },
+ "checks": {
+  "1_one_row_per_post": {
+   "duplicate_keys": 0
+  },
+  "2_action_and_reason": {
+   "missing_action": 0,
+   "missing_reason": 0
+  },
+  "3_range_order": {
+   "rows_with_range": 7039,
+   "rows_out_of_order": 0
+  },
+  "5_model_version": {
+   "scored_rows": 7472,
+   "other_version": 0
+  },
+  "4_action_shares_vs_last_run": {
+   "status": "not run: no earlier run to compare with"
+  },
+  "all_run_checks_passed": true
  }
 }

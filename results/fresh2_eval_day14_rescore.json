@@ -5,7 +5,7 @@
  "horizons": [
   14
  ],
- "models_note": null,
+ "models_note": "v2.2 and v2.3 recipes refit 2026-12-19 on train posts (published before 2026-07-01) from a 2026-12-19 pull; the October models were lost with an old container; fit only, thresholds from train cross-validation",
  "role": "label-lag check: the day-14 look re-scored on a later pull; not used for any decision",
  "sets": {
   "v2.2": {
@@ -50,7 +50,11 @@
        0.6815193155893265,
        0.9344019470794167
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Instagram_h14": {
      "precision": 0.9259259259259259,
@@ -92,7 +96,11 @@
        0.8310150102592874,
        0.9692219422906927
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     }
    },
    "targets": {
@@ -103,7 +111,8 @@
      "C3": false,
      "C6": false,
      "tagged_posts": 11,
-     "tagged_flagged": 5
+     "tagged_flagged": 5,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     },
     "Tiktok": {
      "model": "Tiktok_h14",
@@ -112,7 +121,8 @@
      "C3": false,
      "C6": false,
      "tagged_posts": 15,
-     "tagged_flagged": 10
+     "tagged_flagged": 10,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     }
    },
    "targets_passed": 1
@@ -159,7 +169,11 @@
        0.6597575070703307,
        0.9305035137287238
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Instagram_h14": {
      "precision": 0.9259259259259259,
@@ -201,7 +215,11 @@
        0.8310150102592874,
        0.9692219422906927
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     }
    },
    "targets": {
@@ -212,7 +230,8 @@
      "C3": false,
      "C6": false,
      "tagged_posts": 11,
-     "tagged_flagged": 5
+     "tagged_flagged": 5,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     },
     "Tiktok": {
      "model": "Tiktok_h14",
@@ -221,7 +240,8 @@
      "C3": false,
      "C6": false,
      "tagged_posts": 15,
-     "tagged_flagged": 11
+     "tagged_flagged": 11,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     }
    },
    "targets_passed": 1

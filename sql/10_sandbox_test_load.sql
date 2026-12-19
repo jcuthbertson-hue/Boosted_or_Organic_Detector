@@ -1,9 +1,10 @@
 -- Load the paid classification file into a TEST area in Snowflake, test file first.
 -- Run in a Snowsight worksheet, top to bottom, as role USERS_BUSINESS_INTELLIGENCE.
 -- NOT EXECUTED YET: the analysis session's Snowflake connection may not create objects, so a person runs this.
+-- Before you run it: replace SANDBOX_YOURNAME with your own sandbox schema name (one find-and-replace).
 --
 -- Safety
---   * Everything lives in DM_BUSINESS_INTELLIGENCE.SANDBOX_JCUTHBERTSON. No production table is read for writing.
+--   * Everything lives in DM_BUSINESS_INTELLIGENCE.SANDBOX_YOURNAME. No production table is read for writing.
 --   * Visible to the USERS_BUSINESS_INTELLIGENCE role (the BI team) and admins, not to other teams.
 --     Snowflake does not allow tables in personal databases (USER$...), so "only me" is not possible.
 --   * Step A loads a 500-row TEST file. Run step B (all posts) only if every check in step A matches.
@@ -20,9 +21,9 @@ USE ROLE USERS_BUSINESS_INTELLIGENCE;
 USE WAREHOUSE BI_WAREHOUSE;
 
 -- 0. Test area ------------------------------------------------------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS DM_BUSINESS_INTELLIGENCE.SANDBOX_JCUTHBERTSON
-  COMMENT = 'Personal sandbox (jcuthbertson): paid vs organic research. Test tables only; safe to drop.';
-USE SCHEMA DM_BUSINESS_INTELLIGENCE.SANDBOX_JCUTHBERTSON;
+CREATE SCHEMA IF NOT EXISTS DM_BUSINESS_INTELLIGENCE.SANDBOX_YOURNAME
+  COMMENT = 'Personal sandbox: paid vs organic research. Test tables only; safe to drop.';
+USE SCHEMA DM_BUSINESS_INTELLIGENCE.SANDBOX_YOURNAME;
 CREATE FILE FORMAT IF NOT EXISTS PARQUET_FMT TYPE = PARQUET;
 CREATE STAGE IF NOT EXISTS LOAD_STAGE FILE_FORMAT = PARQUET_FMT COMMENT = 'Upload area for paid classification test files';
 
@@ -94,11 +95,11 @@ SELECT m.CAMPAIGN_ORGANIZATION, m.POST_URL, m.POST_PLATFORM, m.VIEWS_LATEST,
        p.IS_PAID, p.PAID_BASIS, p.PAID_STATUS, p.MODEL_SCORE, p.ORGANIC_VIEWS_EST, p.ORGANIC_VIEWS_CONFIDENCE,
        p.PAID_VIEWS_ON_PLATFORM_EST, p.PREBOOST_SOURCE
 FROM DM_BUSINESS_INTELLIGENCE.BI_REPORTING_APP.BIRA_MART_ORGANIC__CAMPAIGN_POST_PERFORMANCE m
-LEFT JOIN DM_BUSINESS_INTELLIGENCE.SANDBOX_JCUTHBERTSON.PAID_CLASSIFICATION__POST p
+LEFT JOIN DM_BUSINESS_INTELLIGENCE.SANDBOX_YOURNAME.PAID_CLASSIFICATION__POST p
   ON p.POST_SCRAPER_REFERENCE_KEY = m.POST_SCRAPER_REFERENCE_KEY AND p.POST_PLATFORM = m.POST_PLATFORM
 LIMIT 100;
 
 -- D. Clean up when done -----------------------------------------------------------------------------------------
--- DROP TABLE IF EXISTS DM_BUSINESS_INTELLIGENCE.SANDBOX_JCUTHBERTSON.PAID_CLASSIFICATION__POST_TEST;
--- REMOVE @DM_BUSINESS_INTELLIGENCE.SANDBOX_JCUTHBERTSON.LOAD_STAGE;
--- DROP SCHEMA IF EXISTS DM_BUSINESS_INTELLIGENCE.SANDBOX_JCUTHBERTSON;   -- removes everything above
+-- DROP TABLE IF EXISTS DM_BUSINESS_INTELLIGENCE.SANDBOX_YOURNAME.PAID_CLASSIFICATION__POST_TEST;
+-- REMOVE @DM_BUSINESS_INTELLIGENCE.SANDBOX_YOURNAME.LOAD_STAGE;
+-- DROP SCHEMA IF EXISTS DM_BUSINESS_INTELLIGENCE.SANDBOX_YOURNAME;   -- removes everything above

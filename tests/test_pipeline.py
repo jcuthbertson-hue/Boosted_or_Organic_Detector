@@ -240,7 +240,35 @@ def test_parquet_types_match_ddl():
     assert set(schema.names) == set(OUT_COLS)
 
 
+def test_run_checks():
+    """The after-run checks in docs/DEPLOY.md section 3 catch each failure they name."""
+    from pipeline.summarize_run import run_checks, summarize
+    t = pd.DataFrame({"POST_SCRAPER_REFERENCE_KEY": ["1", "2", "3"], "POST_PLATFORM": ["Instagram"] * 3,
+                      "REPORTING_ACTION": ["KEEP", "TRIM", "WAIT"], "REPORTING_REASON": ["a", "b", "c"],
+                      "ORGANIC_VIEWS_LOW": [80.0, 10.0, np.nan], "ORGANIC_VIEWS_EST": [100.0, 20.0, np.nan],
+                      "ORGANIC_VIEWS_HIGH": [100.0, 30.0, np.nan], "VIEWS_PUBLIC_LATEST": [100.0, 500.0, 5.0],
+                      "MODEL_VERSION": ["boost_detector_v2.3 (day 30, train < 2026-07-01)", None, None],
+                      "PAID_STATUS": ["ORGANIC_PREDICTED", "PAID_CONFIRMED", "NOT_SCORED"],
+                      "ORGANIC_VIEWS_CONFIDENCE": ["high", "low", None], "RUN_DATE": ["2026-12-19"] * 3,
+                      "POST_PUBLISHED_DATE": ["2026-12-01"] * 3})
+    out = summarize(t, "test")
+    c = run_checks(t, out)
+    assert c["all_run_checks_passed"] and "not run" in c["4_action_shares_vs_last_run"]["status"]
+    prev = {"run_date": "2026-12-18", "platforms": {"Instagram": {"by_action": {"KEEP": {"post_share": 0.9}}}}}
+    assert not run_checks(t, out, prev)["all_run_checks_passed"]                      # KEEP share moved 57 points
+    bad = t.copy()
+    bad.loc[1, "ORGANIC_VIEWS_EST"] = 40.0                                              # estimate above the high end
+    bad.loc[2, "REPORTING_REASON"] = None
+    bad = pd.concat([bad, bad.iloc[[0]]])                                               # duplicate key
+    bad.iloc[0, bad.columns.get_loc("MODEL_VERSION")] = "boost_detector_v2.2 (day 30, train < 2026-07-01)"
+    cb = run_checks(bad, summarize(bad, "test"))
+    assert cb["1_one_row_per_post"]["duplicate_keys"] == 1 and cb["2_action_and_reason"]["missing_reason"] == 1
+    assert cb["3_range_order"]["rows_out_of_order"] == 1 and cb["5_model_version"]["other_version"] >= 1
+    assert not cb["all_run_checks_passed"]
+
+
 if __name__ == "__main__":
+    test_run_checks()
     test_boost_start_detect()
     test_view_jump_only_without_a_start_date()
     test_provisional_day14_instagram()

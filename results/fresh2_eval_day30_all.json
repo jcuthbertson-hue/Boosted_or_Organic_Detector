@@ -72,7 +72,7 @@
      "n_pos": 327,
      "roc_auc": 0.9575020382153667,
      "pr_auc": 0.9270159815922272,
-     "ece": 0.02771100441144776,
+     "ece": 0.027711004411447755,
      "ci95": {
       "precision": [
        0.9036819613135403,
@@ -296,9 +296,16 @@
      "C2": true,
      "C3": true,
      "C4": true,
+     "c4_matched": {
+      "posts": 894,
+      "f1_day30": 0.9009345794392524,
+      "f1_day14": 0.8618266978922716,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
      "C6": false,
      "tagged_posts": 154,
-     "tagged_flagged": 114
+     "tagged_flagged": 114,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     },
     "Tiktok": {
      "model": "Tiktok_h30",
@@ -306,9 +313,16 @@
      "C2": false,
      "C3": false,
      "C4": true,
+     "c4_matched": {
+      "posts": 726,
+      "f1_day30": 0.7522935779816514,
+      "f1_day14": 0.8122866894197952,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
      "C6": false,
      "tagged_posts": 178,
-     "tagged_flagged": 158
+     "tagged_flagged": 158,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     }
    },
    "targets_passed": 4
@@ -599,9 +613,16 @@
      "C2": true,
      "C3": true,
      "C4": true,
+     "c4_matched": {
+      "posts": 894,
+      "f1_day30": 0.9070631970260223,
+      "f1_day14": 0.8618266978922716,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
      "C6": false,
      "tagged_posts": 154,
-     "tagged_flagged": 114
+     "tagged_flagged": 114,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     },
     "Tiktok": {
      "model": "Tiktok_h30",
@@ -609,9 +630,16 @@
      "C2": false,
      "C3": false,
      "C4": true,
+     "c4_matched": {
+      "posts": 726,
+      "f1_day30": 0.7560975609756099,
+      "f1_day14": 0.818791946308725,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
      "C6": false,
      "tagged_posts": 178,
-     "tagged_flagged": 158
+     "tagged_flagged": 158,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     }
    },
    "targets_passed": 4

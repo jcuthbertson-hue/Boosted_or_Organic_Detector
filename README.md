@@ -13,23 +13,28 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
 
 1. **Use the daily table's `REPORTING_ACTION`, not the raw score.** One plain action per post: `KEEP` (organic),
    `KEEP_ORGANIC_PART` (organic part measured), `TRIM` (boosted), `WAIT` (too young), `CHECK` (no read). Each row has
-   a reason and a likely organic range. How to read it: `docs/USER_GUIDE.md`.
-2. **Trimming removes most of the views, not most of the posts.** Posts published 2026-09-25 to 2026-12-18: Instagram
+   a reason. `KEEP` rows and most boosted rows (Instagram 83%, TikTok 82%) also have a likely organic range; `WAIT` and
+   `CHECK` rows do not. How to read it: `docs/USER_GUIDE.md`.
+2. **Trimming removes few posts but a large share of views.** Posts published 2026-09-25 to 2026-12-18: Instagram
    `TRIM` is 10% of posts but 47% of public views; TikTok 16% of posts, 94% of views
    (`results/pipeline_run_summary.json`). Report organic averages without those posts, and say so.
 3. **The model is right most of the time on new posts, but less on TikTok.** Clean test (posts it never saw, published
    2026-09-25 to 2026-11-21, day 30, labels pulled 2026-12-19): Instagram 96% of "paid" calls right, 85% of paid posts
    found; TikTok 71% right, 88% found (`results/fresh2_eval_day30_all.json`).
-4. **Caveat that can change the decision:** 45 of TikTok's 63 wrong "paid" calls are from one client whose flagged
-   posts reach a median 22x followers (confirmed paid: 4x). These are likely boosts the ad data does not link
-   (UNVERIFIED; the paid team can confirm). Without that client TikTok is 87% right
-   (`results/false_alarms_v2_3_day30.json`).
-5. **Not live yet.** The full run works from exported files (9,570 posts, about 30 seconds). Running it in Snowflake
+4. **Caveat that can change the decision:** 45 of TikTok's 63 wrong "paid" calls come from one client. Its wrongly
+   flagged posts reach a median 50x their followers by day 30 (its confirmed paid posts: 21x; its unflagged posts: 0.04x).
+   Ads that our link misses do not explain them: 92% of the client's creator-video ad spend already links to a tracked
+   post, and the unlinked ads match at most 3 of the 45 posts (`results/unlinked_ads_check_2026-12-19.json`). So they
+   were paid through a route the warehouse does not hold, or they are real organic hits. UNVERIFIED: only the paid team
+   can confirm. Without that client TikTok is 87% right (`results/false_alarms_v2_3_day30.json`).
+5. **Not live yet.** The full run works from exported files (9,570 posts; after-run checks 1, 2, 3 and 5 passed, check
+   4 needs an earlier run: `results/pipeline_run_summary.json`). Running it in Snowflake
    each day needs a service account, a write schema and a scheduler: `docs/DEPLOY.md`.
 
 Model in use: **v2.3** (`docs/MODEL_CARD.md`), chosen over v2.2 by the rule written before the test. The two are
-practically the same model. A monthly check on posts whose paid labels have settled found no drop on 2026-12-19
-(`results/accuracy_check_2026-12-19.json`).
+practically the same model. A monthly check scores posts whose paid labels have settled
+(`results/accuracy_check_2026-12-19.json`). Its first run uses posts that are also in the clean test, so it confirms the
+set-up but cannot show a drop yet; posts outside the clean test enter it from the February 2027 run.
 
 ## Bottom line (data read 2026-10-07)
 
@@ -112,7 +117,8 @@ Coverage (C4): 99.8% of posts at least 14 days old with a public read by day 7 g
 - These are day-14 scores on small samples (10 TikTok and 27 Instagram paid posts), so the ranges are wide. The day-30
   check on the same posts runs from about 2026-11-06 and decides the version.
 
-**Fresh-2, day 30 (scored 2026-12-19): the decision.** Same posts (published 2026-09-25 to 2026-10-09), day-30 model,
+**Fresh-2, day 30 (scored 2026-12-19): the decision.** Same publish window as the day-14 look (published 2026-09-25 to
+2026-10-09; more posts now have a day-30 read and labels), day-30 model,
 labels pulled 2026-12-19. The October model files were lost with an old container, so both versions were refit from the
 same recipes on train posts from the 2026-12-19 pull (`results/refit_2026-12-19/`). `results/fresh2_eval_day30.json`.
 
@@ -122,20 +128,24 @@ same recipes on train posts from the 2026-12-19 pull (`results/refit_2026-12-19/
 | Flags that are really paid (goal 90%) | 76.8% both | v2.2 96.1%, v2.3 94.3% |
 | F1 | 0.827 both | 0.907 / 0.909 |
 | Calibration error (goal 0.05) | 0.069 / 0.073 | 0.024 / 0.033 |
-| Day-14 F1 (C4: within 0.05 of day 30) | 0.772 / 0.793 | 0.833 both |
-| Tagged paid posts flagged (C6: all) | 22 of 25 | 13 of 16 |
+| C4: F1 on the same posts at day 14 vs day 30 (day 30 at most 0.05 higher) | 223 posts: 0.772 / 0.793 vs 0.750, pass | 194 posts: 0.833 vs 0.905 / 0.907, fail |
+| Tagged paid posts flagged by any of the day-14/30/60 models (C6: all) | 22 of 25 | 13 of 16 |
+
+C4 here tests the F1 half only; its coverage half (85% or more scored) is not computed (`c4_matched` in the result file).
 
 - v2.3 passes 4 goals (Instagram C1, C2, C3; TikTok C4), v2.2 passes 3. **v2.3 is used.** The difference is one
   Instagram post (C1: 50 vs 49 of 55 large boosts caught). On all eligible fresh-2 posts the two tie (4 and 4).
-- TikTok precision fell from 94% (locked test) to 77%. Most wrong flags come from one client (Status, item 4).
-- Labels arrive late. On the same posts at day 14, TikTok had 10 paid labels in October and 27 in December
-  (`results/rebuild_check.json`). Fresh-2 is now used; a new model needs a new clean set.
-C1 and C2 sit within half a point of their lines on both platforms; that is inside the noise of one test set. A
+- TikTok precision fell from 94% (locked test) to 77% on this set and 71% on the wider check. On the wider check, 45
+  of the 63 wrong flags come from one client (Status, item 4).
+- Labels arrive late. In the same publish window at day 14, TikTok had 10 paid labels in October (191 posts) and 27 in
+  December (226 posts) (`results/rebuild_check.json`). Fresh-2 is now used; a new model needs a new clean set.
+
+Locked test (October, before fresh-2): C1 and C2 sat within half a point of their lines on both platforms; that is inside the noise of one test set. A
 month-by-month check inside the training period (`results/month_folds.json`; train on earlier posts, score the next
 month, Mar-Jun 2026) shows how large that noise is: TikTok day-30 F1 0.90-0.97, Instagram day-30 0.75-0.90, Instagram
 day-14 0.56-0.93; more training data did not raise F1. So the TikTok F1 gap (0.003) is not a real shortfall, and the
 Instagram day-14 gap is handled in the table: its "organic" calls carry `MODEL_NOTE` = "provisional: day-14 Instagram
-score ..." until the post's day-30 score (518 posts in the 2026-10-07 export).
+score ..." until the post's day-30 score (518 posts in the 2026-10-07 export, `docs/VALIDATION.md`).
 
 How the Instagram number moved (day 30, locked test, large boosts caught):
 
@@ -144,7 +154,7 @@ How the Instagram number moved (day 30, locked test, large boosts caught):
 | v2 | labels as pulled | 82.6% | 92.3% | second (first for v2) |
 | v2, same model | labels corrected for frozen opt-in | 91.3% (89.7% if the 11 SocAPI-paid dropped posts count as paid) | 90.8% | third |
 | v2.1 | retrained on corrected labels | 89.6% | 93.9% | third |
-| **v2.2 (in use)** | followers known at the horizon | **90.4%** | **93.9%** | fourth |
+| **v2.2 (in use until 2026-12-19)** | followers known at the horizon | **90.4%** | **93.9%** | fourth |
 
 The model in use was fixed by rules set before each look (corrected labels, then the leak repair), not by which
 result scored best on this test.
@@ -205,7 +215,7 @@ service account and a schema we may write to (`docs/DEPLOY.md`).
 writes one row per Instagram / TikTok campaign post (git-ignored; row-level). Column names are the UPPERCASE
 table columns. Join back to Snowflake on `POST_SCRAPER_REFERENCE_KEY` + `POST_PLATFORM` (BIRA mart).
 To put it in Snowflake, run `sql/10_sandbox_test_load.sql` in a worksheet: it loads a 500-row test file into
-`DM_BUSINESS_INTELLIGENCE.SANDBOX_JCUTHBERTSON` first, with expected check results, then the full file. Key columns:
+`DM_BUSINESS_INTELLIGENCE.SANDBOX_YOURNAME` first, with expected check results, then the full file. Key columns:
 
 | Column | Meaning |
 |---|---|
@@ -301,6 +311,7 @@ python3 -m pipeline.summarize_run outputs/paid_classification_<date>.csv --scope
 | `sql/13_optin_staleness.sql` | Where the Instagram opt-in count stopped updating (label and evidence fix) |
 | `sql/14_v2_horizon_followers.sql` | Follower count known at day 14 / 30 / 60 (v2.2 leak repair) |
 | `sql/15_view_series.sql` | Daily public views, days 0-90, for the view-jump boost start |
+| `sql/16_unlinked_ads_check.sql` | Read-only check: ads our TikTok link misses (no item id, or item not tracked) vs the false alarms of one client; keys set at run time, not stored |
 | `docs/IMPROVEMENT_PLAN.md` | v2 targets and every change, logged before the held-out evaluation |
 | `docs/USER_GUIDE.md` | How to read and use the daily table (for reporting teams) |
 | `docs/MODEL_CARD.md` | The model in use: inputs, labels, results on new posts, known limits |

@@ -33,15 +33,45 @@ def summarize(t, scope):
     return out
 
 
+def run_checks(t, out, prev=None, expected_version="v2.3"):
+    """The five checks in docs/DEPLOY.md section 3, recorded so 'every check passed' has a source."""
+    key = ["POST_SCRAPER_REFERENCE_KEY", "POST_PLATFORM"]
+    r = t.dropna(subset=["ORGANIC_VIEWS_LOW"])
+    order_bad = int(((r.ORGANIC_VIEWS_LOW > r.ORGANIC_VIEWS_EST) | (r.ORGANIC_VIEWS_EST > r.ORGANIC_VIEWS_HIGH)
+                     | (r.ORGANIC_VIEWS_HIGH > r.VIEWS_PUBLIC_LATEST + 0.5)).sum())
+    scored = t.dropna(subset=["MODEL_VERSION"])
+    c = {"1_one_row_per_post": {"duplicate_keys": int(t.duplicated(key).sum())},
+         "2_action_and_reason": {"missing_action": int(t.REPORTING_ACTION.isna().sum()),
+                                 "missing_reason": int(t.REPORTING_REASON.isna().sum())},
+         "3_range_order": {"rows_with_range": int(len(r)), "rows_out_of_order": order_bad},
+         "5_model_version": {"scored_rows": int(len(scored)),
+                             "other_version": int((~scored.MODEL_VERSION.str.contains(f"_{expected_version} ", regex=False)).sum())}}
+    ok = [c["1_one_row_per_post"]["duplicate_keys"] == 0, c["2_action_and_reason"]["missing_action"] == 0,
+          c["2_action_and_reason"]["missing_reason"] == 0, order_bad == 0, c["5_model_version"]["other_version"] == 0]
+    if prev is None:
+        c["4_action_shares_vs_last_run"] = {"status": "not run: no earlier run to compare with"}
+    else:
+        moves = {f"{pf}/{k}": round(abs(v["post_share"] - prev["platforms"].get(pf, {}).get("by_action", {}).get(k, {}).get("post_share", 0)) * 100, 1)
+                 for pf, p in out["platforms"].items() for k, v in p["by_action"].items()}
+        worst = max(moves.values()) if moves else 0.0
+        c["4_action_shares_vs_last_run"] = {"previous_run": prev.get("run_date"), "largest_move_points": worst}
+        ok.append(worst <= 10)
+    c["all_run_checks_passed"] = bool(all(ok))
+    return c
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path")
     ap.add_argument("--scope", required=True)
     ap.add_argument("--out", default="results/pipeline_run_summary.json")
+    ap.add_argument("--prev", default=None, help="summary JSON of the last run, for check 4 (share moves)")
     a = ap.parse_args()
     t = pd.read_csv(a.path)
     out = summarize(t, a.scope)
+    out["checks"] = run_checks(t, out, json.load(open(a.prev)) if a.prev else None)
     json.dump(out, open(a.out, "w"), indent=1)
+    print("checks:", json.dumps(out["checks"]))
     for pf, p in out["platforms"].items():
         print(pf, {k: (v["post_share"], v["public_view_share"]) for k, v in p["by_action"].items()})
 

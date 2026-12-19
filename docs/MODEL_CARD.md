@@ -54,23 +54,25 @@ by creator. Threshold: the best F1 among cut-offs with 90% or more precision on 
 | Large boosts found | 85.4% | 88.0% |
 | Calibration error (target 0.05 or less) | 0.028 | 0.103 |
 
-**Pre-registered decision** (same posts as the day-14 look, published 2026-09-25 to 2026-10-09,
+**Pre-registered decision** (same publish window as the day-14 look, published 2026-09-25 to 2026-10-09,
 `results/fresh2_eval_day30.json`): v2.3 passed 4 targets, v2.2 passed 3. The difference is one Instagram target
 (precision 90%+ and large boosts found 90%+): v2.3 found 90.9% of large boosts, v2.2 found 89.1%, i.e. one post. On all
 eligible posts the two tie (4 and 4). They are practically the same model; v2.3 is used because the rule set before the
 test says so.
 
 **Earlier locked test** (posts 2026-07-01 to 2026-09-09, scored four times in October, now closed): TikTok 93.8%
-precision, 91.6% of large boosts; Instagram 93.9% and 90.4% (v2.2, labels as pulled in October).
+precision, 91.6% of large boosts; Instagram 93.9% and 90.4% (v2.2, corrected labels, October pull).
 
 ## Known limits
 
-1. **TikTok precision is lower on new posts than on the locked test (71% vs 94%).** 45 of 63 wrong "paid" calls are
-   from one client (61% of the TikTok test posts) whose flagged posts reach a median 22x followers (paid posts 4x;
-   `results/false_alarms_v2_3_day30.json`). Likely boosts that the ad data
-   does not link. UNVERIFIED until the paid team confirms. Without that client: 87%.
-2. **Labels arrive late.** Same fresh-2 posts at day 14: TikTok 10 paid labels in October, 27 in December; tagged posts
-   0 and 15. Accuracy measured on young posts is not reliable. The monthly check uses posts 60-120 days old.
+1. **TikTok precision is lower on new posts than on the locked test** (wider check 71%, decision set 77%, locked test
+   94%). On the wider check, 45 of 63 wrong "paid" calls are from one client (61% of the TikTok test posts). Its wrongly
+   flagged posts reach a median 50x followers by day 30 (its confirmed paid posts 21x;
+   `results/false_alarms_v2_3_day30.json`). Ads our link misses explain at most 3 of the 45
+   (`results/unlinked_ads_check_2026-12-19.json`). Paid through a route the warehouse does not hold, or real organic
+   hits: UNVERIFIED until the paid team confirms. Without that client: 87%.
+2. **Labels arrive late.** Same publish window at day 14: TikTok 10 paid labels in October (191 posts), 27 in December
+   (226 posts); tagged posts 0 and 15. Accuracy measured on young posts is not reliable. The monthly check uses posts 60-120 days old.
 3. **No exact rebuild from a new pull.** Train posts changed after October (TikTok day 14: 976 posts with 240 paid,
    now 1,097 with 295). Thresholds move with them. Only a frozen copy of the input files reproduces a model
    (`results/refit_2026-12-19/inputs.json` holds their fingerprints).
@@ -82,7 +84,9 @@ precision, 91.6% of large boosts; Instagram 93.9% and 90.4% (v2.2, labels as pul
 
 `python3 -m detector.accuracy_check --data-date <date>` each month: posts 60-120 days old, published 2026-09-25 or
 later. Alert when precision or recall falls more than 10 points below the clean test, or fewer than 20 paid posts.
-2026-12-19: Instagram 93.8% / 82.6%, TikTok 78.5% / 89.9% (posts 2026-09-25 to 2026-10-20): OK.
+2026-12-19: Instagram 93.8% / 82.6%, TikTok 78.5% / 89.9% (posts 2026-09-25 to 2026-10-20): no alert. These posts are
+also in the clean test, so this first run confirms the set-up, not stability; posts outside the clean test enter from the
+February 2027 run.
 
 ## Change rule
 

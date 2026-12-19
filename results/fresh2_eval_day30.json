@@ -52,7 +52,11 @@
        0.6815193155893265,
        0.9344019470794167
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Instagram_h14": {
      "precision": 0.9259259259259259,
@@ -94,7 +98,11 @@
        0.8310150102592874,
        0.9692219422906927
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Tiktok_h30": {
      "precision": 0.7678571428571429,
@@ -136,7 +144,11 @@
        0.6026473736258523,
        0.8645282491400553
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Instagram_h30": {
      "precision": 0.9607843137254902,
@@ -178,7 +190,11 @@
        0.9364645622746889,
        0.9920675403458894
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Tiktok_h60": {
      "precision": 0.7704918032786885,
@@ -220,7 +236,11 @@
        0.545019570188928,
        0.8270661239631659
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Instagram_h60": {
      "precision": 0.921875,
@@ -262,7 +282,11 @@
        0.9329496719557979,
        0.989453550443529
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     }
    },
    "targets": {
@@ -272,9 +296,16 @@
      "C2": true,
      "C3": true,
      "C4": false,
+     "c4_matched": {
+      "posts": 194,
+      "f1_day30": 0.9047619047619048,
+      "f1_day14": 0.8333333333333334,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
      "C6": false,
      "tagged_posts": 16,
-     "tagged_flagged": 13
+     "tagged_flagged": 13,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     },
     "Tiktok": {
      "model": "Tiktok_h30",
@@ -282,9 +313,16 @@
      "C2": false,
      "C3": false,
      "C4": true,
+     "c4_matched": {
+      "posts": 223,
+      "f1_day30": 0.75,
+      "f1_day14": 0.7719298245614035,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
      "C6": false,
      "tagged_posts": 25,
-     "tagged_flagged": 22
+     "tagged_flagged": 22,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     }
    },
    "targets_passed": 3
@@ -331,7 +369,11 @@
        0.6597575070703307,
        0.9305035137287238
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Instagram_h14": {
      "precision": 0.9259259259259259,
@@ -373,7 +415,11 @@
        0.8310150102592874,
        0.9692219422906927
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Tiktok_h30": {
      "precision": 0.7678571428571429,
@@ -415,7 +461,11 @@
        0.7392630674419258,
        0.926058740208017
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Instagram_h30": {
      "precision": 0.9433962264150944,
@@ -457,7 +507,11 @@
        0.9513838625983378,
        0.9961037722144767
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Tiktok_h60": {
      "precision": 0.7704918032786885,
@@ -499,7 +553,11 @@
        0.545019570188928,
        0.8270661239631659
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     },
     "Instagram_h60": {
      "precision": 0.921875,
@@ -541,7 +599,11 @@
        0.9329496719557979,
        0.989453550443529
       ]
-     }
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
     }
    },
    "targets": {
@@ -551,9 +613,16 @@
      "C2": true,
      "C3": true,
      "C4": false,
+     "c4_matched": {
+      "posts": 194,
+      "f1_day30": 0.9069767441860465,
+      "f1_day14": 0.8333333333333334,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
      "C6": false,
      "tagged_posts": 16,
-     "tagged_flagged": 13
+     "tagged_flagged": 13,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     },
     "Tiktok": {
      "model": "Tiktok_h30",
@@ -561,9 +630,16 @@
      "C2": false,
      "C3": false,
      "C4": true,
+     "c4_matched": {
+      "posts": 223,
+      "f1_day30": 0.75,
+      "f1_day14": 0.7931034482758621,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
      "C6": false,
      "tagged_posts": 25,
-     "tagged_flagged": 22
+     "tagged_flagged": 22,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
     }
    },
    "targets_passed": 4

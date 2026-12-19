@@ -1,0 +1,124 @@
+{
+ "check": "Can ads that our TikTok link misses explain the false alarms of the top false-alarm client?",
+ "date_run": "2026-12-19",
+ "sql": "sql/16_unlinked_ads_check.sql",
+ "scope": "the client's one active TikTok ad account in the warehouse; ad spend dated 2026-09-25 to 2026-12-18; the client's 466 TikTok posts in the fresh-2 wider check (v2.3, day 30)",
+ "note": "shares only; no spend amounts, currency, account key, client key or post id is written. The spend currency is not known.",
+ "other_ad_accounts": "a search of all TikTok ad, ad group and campaign names for this client's campaign code found no other account with spend after 2026-09-07",
+ "spend_split": [
+  {
+   "link_group": "item_in_mart",
+   "kind": "creator",
+   "ads": 522,
+   "items": 117,
+   "share_of_all_spend": 0.486,
+   "share_of_creator_video_spend": 0.921,
+   "first_spend_range": [
+    "2026-09-25",
+    "2026-12-18"
+   ]
+  },
+  {
+   "link_group": "item_in_mart",
+   "kind": "brand_made",
+   "ads": 87,
+   "items": 18,
+   "share_of_all_spend": 0.041,
+   "share_of_creator_video_spend": null,
+   "first_spend_range": [
+    "2026-09-25",
+    "2026-12-01"
+   ]
+  },
+  {
+   "link_group": "item_not_in_mart",
+   "kind": "creator",
+   "ads": 34,
+   "items": 17,
+   "share_of_all_spend": 0.034,
+   "share_of_creator_video_spend": 0.065,
+   "first_spend_range": [
+    "2026-09-25",
+    "2026-12-15"
+   ]
+  },
+  {
+   "link_group": "item_not_in_mart",
+   "kind": "other",
+   "ads": 2,
+   "items": 2,
+   "share_of_all_spend": 0.067,
+   "share_of_creator_video_spend": null,
+   "first_spend_range": [
+    "2026-11-15",
+    "2026-11-18"
+   ]
+  },
+  {
+   "link_group": "item_not_in_mart",
+   "kind": "brand_made",
+   "ads": 48,
+   "items": 47,
+   "share_of_all_spend": 0.237,
+   "share_of_creator_video_spend": null,
+   "first_spend_range": [
+    "2026-09-25",
+    "2026-12-18"
+   ]
+  },
+  {
+   "link_group": "no_item_id",
+   "kind": "creator",
+   "ads": 52,
+   "items": 0,
+   "share_of_all_spend": 0.007,
+   "share_of_creator_video_spend": 0.014,
+   "first_spend_range": [
+    "2026-12-03",
+    "2026-12-16"
+   ]
+  },
+  {
+   "link_group": "no_item_id",
+   "kind": "brand_made",
+   "ads": 16,
+   "items": 0,
+   "share_of_all_spend": 0.127,
+   "share_of_creator_video_spend": null,
+   "first_spend_range": [
+    "2026-11-03",
+    "2026-12-11"
+   ]
+  }
+ ],
+ "creator_video_spend_linked_to_a_tracked_post": 0.921,
+ "name_match": {
+  "method": "first word of the creator name in the ad name = first word of the post's CREATOR_NAME; unlinked ads only (item not in mart, or no item id)",
+  "method_check": {
+   "linked_ads_with_creator_name": 744,
+   "same_first_word_as_linked_post_creator": 614,
+   "rate": 0.825
+  },
+  "groups": {
+   "false_alarms": {
+    "posts": 45,
+    "creator_in_any_unlinked_ad": 3,
+    "unlinked_ad_first_spend_in_label_window": 2
+   },
+   "organic_not_flagged": {
+    "posts": 390,
+    "creator_in_any_unlinked_ad": 13,
+    "unlinked_ad_first_spend_in_label_window": 4
+   },
+   "paid_flagged": {
+    "posts": 31,
+    "creator_in_any_unlinked_ad": 2,
+    "unlinked_ad_first_spend_in_label_window": 1
+   }
+  },
+  "label_window": "first spend from 3 days before to 28 days after publish (the day-30 paid label window)"
+ },
+ "median_views_per_follower_day30_for_this_client": "see results/false_alarms_v2_3_day30.json, top_client_median_views_per_follower_day30",
+ "finding": "Not supported: unlinked ads explain at most 3 of the client's 45 false alarms (2 in the label window). 92% of the client's creator-video ad spend already links to a tracked post. Smart+ creator ads with no item id are 1% of creator-video spend and start 2026-12-03, after all 45 false alarms were published (38 in November). Most no-item-id spend (95%) is brand-made video, not creator posts.",
+ "still_open": "The 45 posts reach a median of 50 public views per follower by day 30, more than the client's confirmed paid posts (21) and far above its unflagged posts (0.04). The warehouse holds no ad for them. Two readings remain and the data cannot split them: paid through a route the warehouse does not hold (another ad account, creator-side promotion, a partner's account), or real organic hits. Only the paid team can confirm."
+}

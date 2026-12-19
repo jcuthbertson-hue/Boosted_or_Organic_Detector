@@ -33,8 +33,8 @@ Offline run on a 2026-12-19 pull, 9,570 posts (`results/pipeline_run_summary.jso
 | `WAIT` | 20% | 8% | 17% | 1% |
 | `CHECK` | 7% | 5% | 1% | 1% |
 
-**So what:** boosted posts are a small share of posts but carry about half of all Instagram views and almost all TikTok
-views. An "organic" average that includes them is mostly paid reach. Trim them, and say so on the slide:
+**So what:** posts to trim are a small share of posts (Instagram 10%, TikTok 16%) but carry about half of all Instagram
+views (47%) and almost all TikTok views (94%). An "organic" average that includes them is mostly paid reach. Trim them, and say so on the slide:
 "Organic benchmark: boosted posts removed (n posts)."
 
 ## 3. How right is it
@@ -42,7 +42,7 @@ views. An "organic" average that includes them is mostly paid reach. Trim them, 
 Posts with a paid record (ad link, post-ID tag, opt-in gap, logged paid date) do not depend on the model. The model
 decides only for posts with no paid record.
 
-Clean test: posts never used to build or tune the model, published 2026-09-25 to 2026-11-21, day-30 model v2.3,
+Clean test: posts never used to train the model, published 2026-09-25 to 2026-11-21, day-30 model v2.3,
 labels pulled 2026-12-19 (`results/fresh2_eval_day30_all.json`):
 
 | | Instagram | TikTok |
@@ -51,11 +51,13 @@ labels pulled 2026-12-19 (`results/fresh2_eval_day30_all.json`):
 | "Paid" calls that were right (precision) | 96% | 71% |
 | Paid posts it found (recall) | 85% | 88% |
 
-The TikTok precision needs a caveat. 71% of the wrong "paid" calls (45 of 63) come from one client. Those posts reach a
-median 22x their follower count by day 30; paid posts reach 4x and organic posts 0.04x
-(`results/false_alarms_v2_3_day30.json`). This looks like boosts
-that the ad data does not link to the post, not model errors. **UNVERIFIED:** the paid team must confirm whether that
-client ran ads that are not in the ad tables. Without that client, TikTok precision is 87%.
+The TikTok precision needs a caveat. 71% of the wrong "paid" calls (45 of 63) come from one client. Its wrongly flagged
+posts reach a median 50x their follower count by day 30; its confirmed paid posts reach 21x and its unflagged posts 0.04x
+(`results/false_alarms_v2_3_day30.json`). We checked the ads our link misses: they do not explain these posts. 92% of
+the client's creator-video ad spend already links to a tracked post, and the unlinked ads match at most 3 of the 45
+posts by creator name (`results/unlinked_ads_check_2026-12-19.json`). So the posts were paid through a route the
+warehouse does not hold (another ad account, creator-side promotion), or they are real organic hits. **UNVERIFIED:** only
+the paid team can confirm. Without that client, TikTok precision is 87%.
 
 Organic views of a boosted post (the estimate behind `TRIM` context and `ORGANIC_VIEWS_EST`): typical error 11.5%,
 77% of posts within +/-25% (117 Instagram posts checked against opt-in views). TikTok has no organic truth: opt-in
@@ -63,7 +65,8 @@ includes Spark Ad views, so the TikTok estimate is UNVERIFIED.
 
 ## 4. Limits you must know
 
-1. **Paid labels arrive late.** The same TikTok posts had 10 paid labels in October and 27 in December. A post can
+1. **Paid labels arrive late.** TikTok posts in the same publish window had 10 paid labels at day 14 in October (191
+   posts) and 27 in December (226 posts). A post can
    change from `KEEP` to `TRIM` when its ad data arrives. Re-pull before a final report.
 2. **Trimming can bias a benchmark.** If clients boost their best posts, the posts that stay are the weaker ones. We
    have not measured this. Say "boosted posts removed" next to every organic benchmark.

@@ -103,7 +103,9 @@ def load():
                 RB=j("results/rebuild_check.json") if os.path.exists("results/rebuild_check.json") else None,
                 FA=j("results/false_alarms_v2_3_day30.json") if os.path.exists("results/false_alarms_v2_3_day30.json") else None,
                 AC=next((j(os.path.join("results", f)) for f in sorted(os.listdir("results"), reverse=True)
-                         if f.startswith("accuracy_check_") and f.endswith(".json")), None))
+                         if f.startswith("accuracy_check_") and f.endswith(".json")), None),
+                UA=next((dict(j(os.path.join("results", f)), file=f) for f in sorted(os.listdir("results"), reverse=True)
+                         if f.startswith("unlinked_ads_check_") and f.endswith(".json")), None))
 
 
 # ---------------------------------------------------------------- small components
@@ -593,17 +595,27 @@ def now(D):
     cards = [c1, c2]
     # 3. the caveat
     t = (FA or {}).get("platforms", {}).get("Tiktok")
-    if t and t.get("false_alarms"):
+    if t and t.get("false_alarms") and t.get("top_client_median_views_per_follower_day30"):
         share = t["top_client_share_of_false_alarms"]
-        vpf = t["median_views_per_follower_day30"]
+        vpf = t["top_client_median_views_per_follower_day30"]
+        UA = D.get("UA")
+        if UA:
+            g = UA["name_match"]["groups"]
+            ua = (f"Ads our link misses do not explain them: {pct(UA['creator_video_spend_linked_to_a_tracked_post'])} of the client's "
+                  f"creator-video ad spend already links to a tracked post, and the unlinked ads match {g['false_alarms']['creator_in_any_unlinked_ad']} "
+                  f"of the {g['false_alarms']['posts']} posts by creator name. So they were paid through a route the warehouse does not hold, "
+                  f"or they are real organic hits. ")
+            src = f"Source: results/false_alarms_v2_3_day30.json, results/{UA['file']}."
+        else:
+            ua, src = "", "Source: results/false_alarms_v2_3_day30.json."
         cards.append(claim_card("Caveat that can change the decision",
                                 f"{round(100 * share)} in 100 wrong TikTok “paid” calls come from one client.",
                                 dots100(round(100 * share), "wrong TikTok calls from one client"),
                                 f"{t['false_alarms_top_3_clients'][0]} of {t['false_alarms']} wrong calls. Those posts reach a median "
-                                f"{vpf['false_alarms']:.0f}× their followers by day 30; paid posts {vpf['paid_all']:.0f}×, organic posts "
-                                f"{vpf['organic_not_flagged']:.2f}×. Likely boosts the ad data does not link: UNVERIFIED until the paid team "
-                                f"confirms. Without that client TikTok is {pct(t['without_top_client']['precision'])} right. "
-                                "Source: results/false_alarms_v2_3_day30.json.", attrs='id="now-caveat"'))
+                                f"{vpf['false_alarms']:.0f}× their followers by day 30, more than the client's confirmed paid posts "
+                                f"({vpf['true_paid_flagged']:.0f}×); its unflagged posts reach {vpf['organic_not_flagged']:.2f}×. "
+                                f"{ua}UNVERIFIED until the paid team confirms. Without that client TikTok is "
+                                f"{pct(t['without_top_client']['precision'])} right. {src}", attrs='id="now-caveat"'))
     # 4. label lag
     lag = (RB or {}).get("fresh2_same_posts_day14", {})
     if lag:
@@ -617,7 +629,7 @@ def now(D):
                       f"{r['paid'][1]} paid labels on {r['posts'][1]} {lab} posts, same publish window, data pulled {day(RB['data_date'], True)}."]
         tk = lag["Tiktok_h14"]
         cards.append(claim_card("Why young posts score badly",
-                                f"Paid links arrive weeks late: the same TikTok posts had {tk['paid'][0]} paid labels in October and {tk['paid'][1]} in December.",
+                                f"Paid links arrive weeks late: TikTok posts from the same weeks had {tk['paid'][0]} paid labels in October and {tk['paid'][1]} in December.",
                                 mbars(lrows, top=max(v for _, v, _ in lrows), fmt=lambda x: f"{x:.0f}", tips=ltips),
                                 "Posts published Sep 25 – Oct 9, day-14 model. More posts qualify on the later pull too. So accuracy is checked "
                                 "on posts 60–120 days old, and a model rebuilt from a new pull is not an exact copy. Source: results/rebuild_check.json.",
@@ -629,10 +641,11 @@ def now(D):
                   f'{"" if a[p].get("status") == "OK" else " · " + esc(a[p].get("status", ""))}</span>',
                   pct(a[p]["precision"]), pct(a[p]["recall"])] for p, lab in PLATFORMS if "posts" in a[p]]
         cards.append(claim_card("What runs, what does not",
-                                "The monthly accuracy check found no drop. The daily run is not live in Snowflake yet.",
+                                "The monthly accuracy check raised no alert. The daily run is not live in Snowflake yet.",
                                 table(["Platform", "Calls right", "Paid found"], arows),
                                 f"Monthly check on {day(AC['data_date'], True)}: posts published {day(AC['published'][0])} – {day(AC['published'][1], True)}, "
-                                "day-30 model; it alerts on a drop of more than 10 points. The daily run works from exported files; "
+                                "day-30 model; it alerts on a drop of more than 10 points. These posts are also in the clean test, so this first run "
+                                "confirms the set-up, not stability; newer posts enter from the February 2027 run. The daily run works from exported files; "
                                 "running it each day needs a Snowflake service account, a write schema and a scheduler (docs/DEPLOY.md). "
                                 f"Source: results/accuracy_check_{AC['data_date']}.json.", attrs='id="now-runs"'))
     head = (f'<div class="block-head"><div><h2>Where it stands</h2><p class="card-sub">Data read {when}. '

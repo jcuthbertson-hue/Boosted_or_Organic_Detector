@@ -159,13 +159,16 @@ recipes on train posts (published before 2026-07-01) from the new pull (`train_v
 - TikTok day-30 v2.2: October picked leaves=31 from an exact cross-validation tie, before the fixed tie-break (commit
   f7ebe05); the refit picks leaves=15 by that rule.
 
-Decision set: the same posts as the day-14 look (published 2026-09-25 to 2026-10-09), day-30 model
+Decision set: the same publish window as the day-14 look (published 2026-09-25 to 2026-10-09), day-30 model
 (`results/fresh2_eval_day30.json`, role "decision"). TikTok 248 posts (48 paid), Instagram 251 (57 paid).
 - v2.2: TikTok precision 76.8%, recall 89.6%, F1 0.827; Instagram precision 96.1%, large boosts caught 89.1%, F1 0.907.
-- v2.3: TikTok the same calls; Instagram precision 94.3%, large boosts caught 90.9% (50 of 55 vs 49 of 55), F1 0.909.
-- Targets passed: v2.2 3 (Instagram C2, C3; TikTok C4), v2.3 4 (adds Instagram C1). **v2.3 is used** from 2026-12-19
+- v2.3: TikTok the same counts (43 right, 13 wrong, 5 missed) from different scores (ROC AUC 0.931 vs 0.951); Instagram precision 94.3%, large boosts caught 90.9% (50 of 55 vs 49 of 55), F1 0.909.
+- Targets passed: v2.2 3 (Instagram C2, C3; TikTok C4), v2.3 4 (adds Instagram C1). C4 compares F1 on the posts scored
+  at both day 14 and day 30 (TikTok 223 posts: 0.772 / 0.793 at day 14 vs 0.750 at day 30, pass; Instagram 194 posts:
+  0.833 vs 0.905 / 0.907, fail; `c4_matched`). Only the F1 half of C4 is tested; the coverage half is not computed. **v2.3 is used** from 2026-12-19
   (`pipeline/run_daily.py` V2_MODELS). The margin is one post; the two are practically the same model.
-- C6 missed on both platforms by both versions: tagged paid posts flagged TikTok 22 of 25, Instagram 13 of 16.
+- C6 missed on both platforms by both versions: tagged paid posts flagged by any of the day-14/30/60 models, TikTok 22
+  of 25, Instagram 13 of 16.
 
 Two other reads of the same pull, not used for the decision:
 - Wider check (`results/fresh2_eval_day30_all.json`): every eligible fresh-2 post (day 30: published to 2026-11-21).
@@ -175,12 +178,21 @@ Two other reads of the same pull, not used for the decision:
   (tagged posts 0 to 15), Instagram from 27 to 33. Accuracy on young posts is graded against an incomplete answer key.
 
 Looked at after the decision, no change made on its strength: 45 of 63 TikTok false alarms (v2.3, day 30, wider check)
-are from one client (466 of the 769 TikTok posts). Those posts reach a median 21.8x followers by day 30 (paid posts
-4.2x, organic posts not flagged 0.04x), which points to boosts the ad data does not link. UNVERIFIED until the paid team
-confirms. Without that client: precision 87.2%, recall 85.4% (`results/false_alarms_v2_3_day30.json`).
+are from one client (466 of the 769 TikTok posts). Its 45 false alarms reach a median 49.9x followers by day 30 (its
+paid flagged posts 20.6x, its organic not flagged 0.04x; all clients: false alarms 21.8x, paid 4.2x). Without that
+client: precision 87.2%, recall 85.4% (`results/false_alarms_v2_3_day30.json`).
+
+Unlinked-ad check (`sql/16_unlinked_ads_check.sql`, `results/unlinked_ads_check_2026-12-19.json`), to test the guess that
+these are boosts our link misses. The client has one active TikTok ad account in the warehouse. 92% of its creator-video
+spend (2026-09-25 to 2026-12-18) links to a tracked post; Smart+ creator ads with no item id are 1% and start
+2026-12-03, after all 45 posts were published; most no-item-id spend (95%) is brand-made video. By creator name, the
+unlinked ads match 3 of the 45 false alarms (2 in the label window), against 13 of 390 organic posts not flagged.
+**Result: not supported.** The 45 posts were paid through a route the warehouse does not hold, or are real organic
+hits. UNVERIFIED until the paid team confirms.
 
 After this look fresh-2 is used. From here:
 - Monitoring only: `detector/accuracy_check.py` each month on posts 60-120 days old (no model choice is made on it).
   2026-12-19: Instagram precision 93.8%, recall 82.6% (411 posts, 109 paid); TikTok 78.5% and 89.9% (353, 69): no alert.
+  Those posts are also in the clean test, so this first run cannot show a drop; posts outside it enter from February 2027.
 - A new model needs a new clean set (posts published after 2026-12-19) and a rule written here before it is scored.
 - Training files are frozen with each refit (SHA-256 in `results/refit_<date>/inputs.json`) so a model can be rebuilt.

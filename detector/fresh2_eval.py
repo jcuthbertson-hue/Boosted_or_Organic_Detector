@@ -92,11 +92,15 @@ def main():
                 j = preds[(pf, 30)].merge(preds[(pf, 14)], on="psrk", suffixes=("_30", "_14"))
                 f1 = {H: at(j[f"y_{H}"], j[f"p_{H}"], float(j[f"thr_{H}"].iloc[0]))["f1"] for H in (30, 14)} if len(j) else {}
                 T[pf]["C4"] = bool(f1 and f1[30] - f1[14] <= 0.05)
+                T[pf]["c4_matched"] = {"posts": int(len(j)), "f1_day30": f1.get(30), "f1_day14": f1.get(14),
+                                       "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only "
+                                               "(the coverage half, 85% or more scored, is not computed here)"}
             tags = [g[(g.tag == 1) & g.spend_day.between(-3, H - 2)] for (p_, H), g in preds.items() if p_ == pf]
             tags = pd.concat(tags) if tags else pd.DataFrame()
             T[pf]["C6"] = bool(len(tags) == 0 or (tags.p >= tags.thr).all())
             T[pf]["tagged_posts"] = int(tags.psrk.nunique()) if len(tags) else 0          # counts only; not targets
             T[pf]["tagged_flagged"] = int(tags[tags.p >= tags.thr].psrk.nunique()) if len(tags) else 0
+            T[pf]["tagged_note"] = "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
         out.setdefault("scored_pub_to", str(max(g.pub.max() for g in preds.values()).date()))
         out["sets"][name] = {"metrics": res, "targets": T,
                              "targets_passed": int(sum(v for t in T.values() for k_, v in t.items() if k_.startswith("C")))}

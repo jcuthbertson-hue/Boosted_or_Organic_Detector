@@ -37,7 +37,13 @@ def summary(g, H):
     vtf = g.views / g.followers.where(g.followers > 0)
     groups = {"false_alarms": fa, "true_paid_flagged": flag & (g.y == 1), "paid_all": g.y == 1, "organic_all": g.y == 0,
               "organic_not_flagged": ~flag & (g.y == 0)}
-    out[f"median_views_per_follower_day{H}"] = {k: (round(float(vtf[m].median()), 2) if m.any() else None) for k, m in groups.items()}
+    med = lambda m: round(float(vtf[m].median()), 2) if m.any() else None
+    out[f"median_views_per_follower_day{H}"] = {k: med(m) for k, m in groups.items()}
+    if fa.any():
+        top = g.client == by_client.index[0]
+        out[f"top_client_median_views_per_follower_day{H}"] = {
+            "false_alarms": med(fa & top), "true_paid_flagged": med(flag & (g.y == 1) & top),
+            "organic_not_flagged": med(~flag & (g.y == 0) & top)}
     return out
 
 

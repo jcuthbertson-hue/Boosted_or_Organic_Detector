@@ -1,7 +1,8 @@
 # Deploy the daily paid classification table
 
-Status 2026-12-19: the full run works offline from exported files (9,570 posts, about 30 seconds, every check below
-passed). It has **not** run against Snowflake. One thing blocks it: access (section 1).
+Status 2026-12-19: the full run works offline from exported files (9,570 posts). Checks 1, 2, 3 and 5 below passed;
+check 4 needs an earlier run to compare with (`checks` in `results/pipeline_run_summary.json`). It has **not** run
+against Snowflake. One thing blocks it: access (section 1).
 
 ## 1. What a person must set up (owner: data platform)
 
@@ -20,7 +21,7 @@ pip install -r requirements-lock.txt "snowflake-connector-python[pandas]"
 # models/boost_detector_v2_3_{tiktok,instagram}_h{14,30,60}.joblib copied from the private store
 python3 -m pipeline.run_daily --snowflake --target-schema DB.SANDBOX_SCHEMA --run-date $(date +%F)
 python3 -m pipeline.summarize_run outputs/paid_classification_$(date +%F).csv --scope "daily run" \
-    --out results/pipeline_run_summary_$(date +%F).json
+    --prev results/pipeline_run_summary_<last run date>.json --out results/pipeline_run_summary_$(date +%F).json
 ```
 
 Without `--target-schema` the run reads Snowflake and writes only the CSV (`outputs/`, git-ignored). Use that for the
@@ -29,6 +30,7 @@ first runs.
 ## 3. Checks after each run
 
 Stop and look if any of these fail. `tests/test_pipeline.py` checks the logic; these check the data on the day.
+`pipeline.summarize_run` records all five under `checks`, with `all_run_checks_passed`.
 
 1. One row per post and platform (the table key).
 2. Every row has a `REPORTING_ACTION` and a `REPORTING_REASON`.
@@ -46,7 +48,8 @@ python3 -m detector.accuracy_check --data data --data-date <date of the pull>
 ```
 
 Scores posts 60-120 days old, so paid labels have settled. Alert: precision or recall more than 10 points below the clean
-test, or fewer than 20 paid posts. 2026-12-19: no alert on either platform.
+test, or fewer than 20 paid posts. 2026-12-19: no alert on either platform. Those posts are also in the clean test, so
+the first run confirms the set-up, not stability; posts outside the clean test enter from the February 2027 run.
 
 ## 5. Retrain and rollback
 

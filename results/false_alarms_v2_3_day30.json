@@ -32,6 +32,11 @@
     "paid_all": 4.18,
     "organic_all": 0.05,
     "organic_not_flagged": 0.04
+   },
+   "top_client_median_views_per_follower_day30": {
+    "false_alarms": 49.86,
+    "true_paid_flagged": 20.59,
+    "organic_not_flagged": 0.04
    }
   },
   "Instagram": {
@@ -62,6 +67,11 @@
     "paid_all": 3.15,
     "organic_all": 0.12,
     "organic_not_flagged": 0.12
+   },
+   "top_client_median_views_per_follower_day30": {
+    "false_alarms": 0.19,
+    "true_paid_flagged": 5.88,
+    "organic_not_flagged": 0.21
    }
   }
  }
