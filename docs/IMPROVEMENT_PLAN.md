@@ -244,3 +244,27 @@ identical; Instagram day 30 finds one more paid post on each fresh-2 set (`resul
 Checks behind the result: rebuilt with 1.10.0, the recipe reproduces the files in use exactly (largest score
 difference 3e-16), and the decision-set evaluation reproduces exactly. The 1.10.0 build is archived, not deleted.
 `requirements-lock.txt` now pins Snowflake's versions, so the next build loads in both places.
+
+### Watch-time check of TikTok false alarms (rule written 2026-12-19, before the numbers)
+
+Purpose: a second look at the TikTok caveat, on a signal the model never uses. Paid TikTok views are often short
+(a viewer scrolls past an ad), so paid posts should have a lower watch share than organic posts. If the false alarms
+watch like paid posts, that supports "boosts our data misses"; if they watch like organic posts, it supports "real
+false alarms". It is evidence, not proof: a viral organic post can also be watched briefly. The caveat stays
+UNVERIFIED, and the blind check rule above does not change, whatever this shows.
+
+- Signal: watch share = average view duration / video length, from the warehouse's cumulative post data at the latest
+  observation (`sql/18_tiktok_watch_time.sql`); median over sources when a post has more than one; posts with either
+  value missing or 0 are left out.
+- Groups (TikTok, v2.3, day 30, wider check, as in `results/false_alarms_v2_3_day30.json`): paid flagged (paid label,
+  model paid), organic clear (organic label, model not paid), false alarms (organic label, model paid).
+- Main reading: the client with most false alarms (same client as the blind check). Second reading: all clients.
+- Cut: the one watch share that best splits paid flagged from organic clear (largest sensitivity + specificity, paid on
+  the side of the lower median). It must reach a balanced accuracy of at least 0.70, else the result is "unclear:
+  watch share does not split paid from organic".
+- Result, main reading: 70% or more of false alarms on the paid side = "supports boosts our data misses"; 30% or less =
+  "supports real false alarms"; between = "mixed". Fewer than 20 false alarms with a watch share = "unclear: too few".
+- If the main and second readings disagree, report both and call the result "mixed".
+
+Seen before this rule: how many TikTok posts have a watch time (about 1,900 published 2026-09-25 to 2026-12-19), and
+one post's values (1.2 s on an 88 s video) whose group was not looked at. No model or threshold changes on the result.
