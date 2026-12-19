@@ -9,6 +9,9 @@ The recommended route (A) needs no service user and no outside scheduler: the BI
 A Python stored procedure (`pipeline/snowflake_proc.py`) does the whole run; a Snowflake task calls it once a day. It is
 the same code as the offline run: on the 2026-12-19 files, through a fake Snowflake session, it gives the same table,
 9,570 posts and 0 cells different (`results/snowflake_proc_check.json`; `python3 -m pipeline.proc_check`).
+The upload folder itself was also checked the way Snowflake loads it: a clean Python session that imports the
+handler from the code zip, with the 6 model files beside it, gives the same 9,570-post table, 0 cells different
+(`upload_bundle_check` in the same file, with the SHA-256 of each file; `python3 -I pipeline/bundle_check.py`).
 
 Why it can work (read-only checks, 2026-12-19): the BI role already owns tasks on `BI_WAREHOUSE` that call stored
 procedures every day, and owns a Python function; it owns 30 schemas in the BI database, so it can most likely create the

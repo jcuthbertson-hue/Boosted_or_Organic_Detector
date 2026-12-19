@@ -324,7 +324,7 @@ python3 -m pipeline.summarize_run outputs/paid_classification_<date>.csv --scope
 | `docs/DEPLOY.md` | How to run it daily in Snowflake (route A: procedure and task by the BI team; route B: service user), checks, monthly check, retrain and rollback |
 | `reconcile/` | Subtraction test, TikTok check, organic curve, production organic estimate, coverage from the daily table |
 | `detector/` | Features, train / test protocol, full evaluation, scoring |
-| `pipeline/`, `tests/` | Daily run, run summary and offline tests (`.github/workflows/tests.yml` runs them on every push); `pipeline/snowflake_proc.py` = the same run as a Snowflake procedure, `package_proc.py` builds its code file, `proc_check.py` checks it against the offline run |
+| `pipeline/`, `tests/` | Daily run, run summary and offline tests (`.github/workflows/tests.yml` runs them on every push); `pipeline/snowflake_proc.py` = the same run as a Snowflake procedure, `package_proc.py` builds its code file, `proc_check.py` checks it against the offline run, `bundle_check.py` checks the exact upload files |
 | `detector/build_compare.py` | Compares two builds of a model on the same posts (used for the Snowflake build) |
 | `reports/` | HTML report builder and output |
 | `llm/` | LLM prompt, scorer, local-model harness |

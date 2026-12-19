@@ -61,5 +61,37 @@
   "boost_detector_v2_3_tiktok_h30.joblib",
   "boost_detector_v2_3_tiktok_h60.joblib"
  ],
- "note": "fake session: plumbing and table equality only; Snowflake types, grants and runtime are not tested here"
+ "note": "fake session: plumbing and table equality only; Snowflake types, grants and runtime are not tested here",
+ "upload_bundle_check": {
+  "how": "isolated interpreter (python3 -I); handler imported from the code zip; fake session",
+  "handler_imported_from_code_zip": true,
+  "code_commit": "f3157ebdd977d8f8d2f08d75033498b93ca0f85a",
+  "uncommitted_changes": false,
+  "files_sha256": {
+   "boost_detector_code.zip": "2f69ceb922d0cc8e98be482f0464456974875fcd556b80599dc4aff88b425250",
+   "boost_detector_v2_3_instagram_h14.joblib": "fd4a9202fc5c214955ac5f36d00722d46af0555a400017bcc3cc13a757ff0525",
+   "boost_detector_v2_3_instagram_h30.joblib": "2caac83a4b29ba74b8b80700f0f999717d40d782d6c383e26be856259b4ee3b6",
+   "boost_detector_v2_3_instagram_h60.joblib": "2896693b606f62e016408f985fc0b627715d51e60b0d9f25c7cdee461eb3ae67",
+   "boost_detector_v2_3_tiktok_h14.joblib": "ebf9e31fa98605bf25f460d16861ca4793f92a0334798312cc43f9955883f390",
+   "boost_detector_v2_3_tiktok_h30.joblib": "84c4ced6e1d44068a11bb81250a118b574861b70a485b617c4e6f8fd319279bc",
+   "boost_detector_v2_3_tiktok_h60.joblib": "f43a68b7489385dbcf6061c6d3d7eb3b9f68ffa260f3b2d8788381dac411def3"
+  },
+  "posts_offline": 9570,
+  "posts_procedure": 9570,
+  "only_in_one": 0,
+  "cells_that_differ_by_column": {},
+  "written": {
+   "table": "DB.SANDBOX_TEST.PAID_CLASSIFICATION__POST",
+   "rows": 9570
+  },
+  "checks_passed": true,
+  "model_files": [
+   "boost_detector_v2_3_instagram_h14.joblib",
+   "boost_detector_v2_3_instagram_h30.joblib",
+   "boost_detector_v2_3_instagram_h60.joblib",
+   "boost_detector_v2_3_tiktok_h14.joblib",
+   "boost_detector_v2_3_tiktok_h30.joblib",
+   "boost_detector_v2_3_tiktok_h60.joblib"
+  ]
+ }
 }
