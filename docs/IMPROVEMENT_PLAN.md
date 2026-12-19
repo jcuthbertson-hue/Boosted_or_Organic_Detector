@@ -268,3 +268,14 @@ UNVERIFIED, and the blind check rule above does not change, whatever this shows.
 
 Seen before this rule: how many TikTok posts have a watch time (about 1,900 published 2026-09-25 to 2026-12-19), and
 one post's values (1.2 s on an 88 s video) whose group was not looked at. No model or threshold changes on the result.
+
+**Result (2026-12-19): supports boosts our data misses** (`results/watch_time_check_2026-12-19.json`).
+- Main reading (the client with most false alarms): typical watch 1 s for the false alarms, 4 s for paid flagged, 8 s
+  for organic clear (watch share 1.7%, 5.9%, 13%). The cut (watch share 0.088) splits paid from organic with balanced
+  accuracy 0.84. 33 of the 34 false alarms with a watch time are on the paid side (97%).
+- All clients: balanced accuracy 0.81; 36 of 40 false alarms on the paid side (90%). Both readings agree.
+- Coverage: 34 of the client's 45 false alarms, 17 of its 31 paid flagged, 281 of its 390 organic clear have a watch time.
+Looked at after the result: among organic posts, higher reach goes with longer watches, not shorter (22 posts at half
+their followers or more: watch share 18%). But no confirmed organic post reaches 5x its followers, and the 40 false
+alarms with a watch time reach a median 54x, so a viral organic hit at that reach cannot be ruled out. The caveat stays UNVERIFIED; the paid
+team's blind check decides.

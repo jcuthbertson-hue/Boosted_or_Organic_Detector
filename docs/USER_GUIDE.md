@@ -57,7 +57,9 @@ posts reach a median 50x their follower count by day 30; its confirmed paid post
 the client's creator-video ad spend already links to a tracked post, and the unlinked ads match at most 3 of the 45
 posts by creator name (`results/unlinked_ads_check_2026-12-19.json`). So the posts were paid through a route the
 warehouse does not hold (another ad account, creator-side promotion), or they are real organic hits. **UNVERIFIED:** only
-the paid team can confirm. Without that client, TikTok precision is 87%.
+the paid team can confirm. Without that client, TikTok precision is 87%. One more signal points to boosts: a typical
+viewer of these posts watches 1 second, against 4 seconds for the client's confirmed paid posts and 8 seconds for its
+organic posts (`results/watch_time_check_2026-12-19.json`). Paid views are often this short. It is evidence, not proof.
 
 Organic views of a boosted post (the estimate behind `TRIM` context and `ORGANIC_VIEWS_EST`): typical error 11.5%,
 77% of posts within +/-25% (117 Instagram posts checked against opt-in views). TikTok has no organic truth: opt-in

@@ -78,7 +78,9 @@ precision, 91.6% of large boosts; Instagram 93.9% and 90.4% (v2.2, corrected lab
    flagged posts reach a median 50x followers by day 30 (its confirmed paid posts 21x;
    `results/false_alarms_v2_3_day30.json`). Ads our link misses explain at most 3 of the 45
    (`results/unlinked_ads_check_2026-12-19.json`). Paid through a route the warehouse does not hold, or real organic
-   hits: UNVERIFIED until the paid team confirms. Without that client: 87%.
+   hits: UNVERIFIED until the paid team confirms. Without that client: 87%. Watch time, which the model does not use,
+   points to boosts: typical watch 1 s (the client's paid posts 4 s, organic 8 s); 33 of 34 watch like paid posts
+   (`results/watch_time_check_2026-12-19.json`, rule written first). Evidence, not proof.
 2. **Labels arrive late.** Same publish window at day 14: TikTok 10 paid labels in October (191 posts), 27 in December
    (226 posts); tagged posts 0 and 15. Accuracy measured on young posts is not reliable. The monthly check uses posts 60-120 days old.
 3. **No exact rebuild from a new pull.** Train posts changed after October (TikTok day 14: 976 posts with 240 paid,

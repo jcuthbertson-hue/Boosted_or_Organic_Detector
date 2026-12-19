@@ -1,0 +1,99 @@
+{
+ "check": "watch-time check of TikTok false alarms",
+ "date": "2026-12-19",
+ "version": "v2.3",
+ "horizon_days": 30,
+ "set": "fresh-2 wider check (published 2026-09-25 or later)",
+ "rule": "docs/IMPROVEMENT_PLAN.md, 'Watch-time check of TikTok false alarms' (written before the numbers)",
+ "signal": "watch share = average view duration / video length, latest observation (sql/18_tiktok_watch_time.sql)",
+ "wider_check_false_alarms": 63,
+ "top_client_false_alarms": 45,
+ "main_reading_client_with_most_false_alarms": {
+  "posts": {
+   "paid_flagged": 31,
+   "organic_clear": 390,
+   "false_alarms": 45
+  },
+  "posts_with_watch_share": {
+   "paid_flagged": 17,
+   "organic_clear": 281,
+   "false_alarms": 34
+  },
+  "median_watch_share": {
+   "paid_flagged": 0.059,
+   "organic_clear": 0.13,
+   "false_alarms": 0.017
+  },
+  "median_seconds_watched": {
+   "paid_flagged": 4.0,
+   "organic_clear": 8.0,
+   "false_alarms": 1.0
+  },
+  "cut": {
+   "cut": 0.0877,
+   "paid_side": "below",
+   "sensitivity": 0.882,
+   "specificity": 0.804,
+   "balanced_accuracy": 0.843
+  },
+  "false_alarms_on_paid_side": {
+   "count": 33,
+   "of": 34,
+   "share": 0.971
+  },
+  "result": "supports boosts our data misses"
+ },
+ "second_reading_all_clients": {
+  "posts": {
+   "paid_flagged": 154,
+   "organic_clear": 531,
+   "false_alarms": 63
+  },
+  "posts_with_watch_share": {
+   "paid_flagged": 98,
+   "organic_clear": 379,
+   "false_alarms": 40
+  },
+  "median_watch_share": {
+   "paid_flagged": 0.053,
+   "organic_clear": 0.14,
+   "false_alarms": 0.02
+  },
+  "median_seconds_watched": {
+   "paid_flagged": 2.0,
+   "organic_clear": 8.0,
+   "false_alarms": 1.0
+  },
+  "cut": {
+   "cut": 0.0806,
+   "paid_side": "below",
+   "sensitivity": 0.745,
+   "specificity": 0.873,
+   "balanced_accuracy": 0.809
+  },
+  "false_alarms_on_paid_side": {
+   "count": 36,
+   "of": 40,
+   "share": 0.9
+  },
+  "result": "supports boosts our data misses"
+ },
+ "result": "supports boosts our data misses",
+ "looked_at_after_the_result": {
+  "question": "do high-reach organic posts also get short watches? (all clients, posts with a watch share)",
+  "organic_clear_views_per_follower_day30": {
+   "median": 0.04,
+   "p99": 0.97,
+   "max": 3.51
+  },
+  "false_alarms_views_per_follower_day30_median": 54.46,
+  "organic_clear_at_least_half_followers": {
+   "posts": 22,
+   "median_watch_share": 0.183
+  },
+  "organic_clear_at_least_5x_followers": 0,
+  "spearman_watch_share_vs_reach_organic_clear": 0.2,
+  "reading": "among organic posts, higher reach goes with longer watches, not shorter; but no confirmed organic post reaches the false alarms' reach, so a viral organic post at that reach cannot be ruled out"
+ },
+ "note": "evidence, not proof: a viral organic post can also be watched briefly. The TikTok caveat stays UNVERIFIED until the paid team's blind check; no model change is made on this."
+}

@@ -105,7 +105,9 @@ def load():
                 AC=next((j(os.path.join("results", f)) for f in sorted(os.listdir("results"), reverse=True)
                          if f.startswith("accuracy_check_") and f.endswith(".json")), None),
                 UA=next((dict(j(os.path.join("results", f)), file=f) for f in sorted(os.listdir("results"), reverse=True)
-                         if f.startswith("unlinked_ads_check_") and f.endswith(".json")), None))
+                         if f.startswith("unlinked_ads_check_") and f.endswith(".json")), None),
+                WT=next((dict(j(os.path.join("results", f)), file=f) for f in sorted(os.listdir("results"), reverse=True)
+                         if f.startswith("watch_time_check_") and f.endswith(".json")), None))
 
 
 # ---------------------------------------------------------------- small components
@@ -608,6 +610,14 @@ def now(D):
             src = f"Source: results/false_alarms_v2_3_day30.json, results/{UA['file']}."
         else:
             ua, src = "", "Source: results/false_alarms_v2_3_day30.json."
+        WT = D.get("WT")
+        if WT:
+            wm = WT["main_reading_client_with_most_false_alarms"]
+            sec, side = wm["median_seconds_watched"], wm["false_alarms_on_paid_side"]
+            ua += (f"Watch time, which the model does not use, points to boosts: a typical viewer of these posts watches "
+                   f"{sec['false_alarms']:.0f} s (the client's paid posts {sec['paid_flagged']:.0f} s, organic {sec['organic_clear']:.0f} s); "
+                   f"{side['count']} of the {side['of']} with a watch time watch like paid posts. Evidence, not proof. ")
+            src = src[:-1] + f", results/{WT['file']}."
         cards.append(claim_card("Caveat that can change the decision",
                                 f"{round(100 * share)} in 100 wrong TikTok “paid” calls come from one client.",
                                 dots100(round(100 * share), "wrong TikTok calls from one client"),

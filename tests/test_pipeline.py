@@ -369,7 +369,27 @@ def test_snowflake_proc_gate():
             os.chdir(cwd)
 
 
+def test_watch_time_rule():
+    """The watch-time rule: the cut splits paid from organic, then the share of false alarms on the paid side decides."""
+    from detector.watch_time_check import best_cut, reading
+    c = best_cut(np.array([0.02, 0.03, 0.05, 0.2]), np.array([0.1, 0.15, 0.2, 0.3, 0.04]))
+    assert c["paid_side"] == "below" and c["cut"] == 0.1 and c["sensitivity"] == 0.75 and c["specificity"] == 0.8, c
+    def frame(fa_share):
+        n = 25
+        return pd.DataFrame({"y": [1] * 20 + [0] * 40 + [0] * n,
+                             "flag": [True] * 20 + [False] * 40 + [True] * n,
+                             "share": [0.03] * 20 + [0.15] * 40 + [fa_share] * n,
+                             "avd": [2.0] * 20 + [8.0] * 40 + [1.0] * n})
+    assert reading(frame(0.02))["result"] == "supports boosts our data misses"
+    assert reading(frame(0.2))["result"] == "supports real false alarms"
+    few = frame(0.02).iloc[:70]                                   # only 10 false alarms
+    assert reading(few)["result"] == "unclear: too few false alarms with a watch share"
+    flat = frame(0.02).assign(share=0.1)                          # no split between paid and organic
+    assert reading(flat)["result"] == "unclear: watch share does not split paid from organic"
+
+
 if __name__ == "__main__":
+    test_watch_time_rule()
     test_merge_into_test_tables()
     test_snowflake_proc_gate()
     test_blind_check_rule()

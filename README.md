@@ -28,6 +28,10 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
    were paid through a route the warehouse does not hold, or they are real organic hits. UNVERIFIED: only the paid team
    can confirm; a 40-post blind check for them is ready, with its rule written first (`docs/IMPROVEMENT_PLAN.md`,
    `detector/blind_check.py`). Without that client TikTok is 87% right (`results/false_alarms_v2_3_day30.json`).
+   New evidence, on a signal the model never uses, points to boosts: a typical viewer of these posts watches 1 second
+   (the client's confirmed paid posts 4 s, its organic posts 8 s), and 33 of the 34 with a watch time watch like paid
+   posts (all clients: 36 of 40; rule written first, `results/watch_time_check_2026-12-19.json`). Evidence,
+   not proof: no confirmed organic post reaches their reach, so a viral organic hit cannot be ruled out.
 5. **Not live yet, but the BI team can start it itself.** The full run works from exported files (9,570 posts;
    after-run checks 1, 2, 3 and 5 passed, check 4 needs an earlier run: `results/pipeline_run_summary.json`). It can run
    inside Snowflake as a stored procedure and a daily task, owned by the BI role: no service user, no outside scheduler.
@@ -316,6 +320,7 @@ python3 -m pipeline.summarize_run outputs/paid_classification_<date>.csv --scope
 | `sql/13_optin_staleness.sql` | Where the Instagram opt-in count stopped updating (label and evidence fix) |
 | `sql/14_v2_horizon_followers.sql` | Follower count known at day 14 / 30 / 60 (v2.2 leak repair) |
 | `sql/15_view_series.sql` | Daily public views, days 0-90, for the view-jump boost start |
+| `sql/18_tiktok_watch_time.sql`, `detector/watch_time_check.py` | Read-only watch time per TikTok post, and the watch-time check of false alarms (rule in `docs/IMPROVEMENT_PLAN.md`) |
 | `sql/16_unlinked_ads_check.sql` | Read-only check: ads our TikTok link misses (no item id, or item not tracked) vs the false alarms of one client; keys set at run time, not stored |
 | `sql/17_snowflake_daily_task.sql` | For a person: run the daily table inside Snowflake (package check, stage, procedure, read-only call, 500-post test write, task), with undo |
 | `docs/IMPROVEMENT_PLAN.md` | v2 targets and every change, logged before the held-out evaluation |
