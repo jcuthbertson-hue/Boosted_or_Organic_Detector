@@ -217,3 +217,19 @@ only to `results/blind_check_<date>.json`. Rule, applied in this order:
    add a viral-hit rule, tested on a new clean set.
 6. 7 to 13 "Yes": mixed. Report both shares; neither reading holds alone.
 No model or threshold changes on the result alone; any change goes through a new clean test.
+
+### Build for Snowflake (rule written 2026-12-19, before the comparison)
+
+To run the daily table inside Snowflake (a stored procedure and a task, no outside server), the models must load in
+Snowflake's Python. Snowflake offers scikit-learn 1.9.1 at most (Python 3.12 and 3.13, checked 2026-12-19). The v2.3
+files were built with 1.10.0 and do not load in 1.9.1 (`TypeError` in the tree loader, checked 2026-12-19). One result
+was seen before this rule was written: the TikTok day-60 model rebuilt with 1.9.1 picks the threshold 0.62, not 0.63.
+
+v2.3 rebuilt with scikit-learn 1.9.1 (same recipe, same frozen files: `results/refit_2026-12-19/inputs.json`) replaces
+the 1.10.0 build only if both hold:
+1. On every scored fresh-2 post (2026-12-19 pull), its paid / not-paid call agrees with the 1.10.0 build on at least 98%
+   of posts, per platform.
+2. On the decision set (`results/fresh2_eval_day30.json`: published 2026-09-25 to 2026-10-09) it passes at least as many
+   targets as the 1.10.0 build (4).
+
+If either fails, keep the 1.10.0 build and run outside Snowflake (service user, `docs/DEPLOY.md` section 1).
