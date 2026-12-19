@@ -287,7 +287,91 @@ def test_blind_check_rule():
     assert score(blank, key)["verdict"].startswith("incomplete")
 
 
+class FakeSnowflake:
+    """Stands in for a Snowpark session: records statements and loads; serves canned query results by SQL text."""
+    def __init__(self, results=None, log_rows=None):
+        self.results, self.log_rows = results or {}, log_rows or []
+        self.statements, self.loaded = [], {}
+
+    def sql(self, text, params=None):
+        fake = self
+
+        class R:
+            def to_pandas(self):
+                return fake.results[text].copy()
+
+            def collect(self):
+                fake.statements.append((text, params))
+                return fake.log_rows if text.startswith("SELECT SUMMARY") else []
+        return R()
+
+    def write_pandas(self, df, name, database=None, schema=None, **kw):
+        self.loaded[f"{database}.{schema}.{name}"] = df
+        assert kw == {"overwrite": True, "auto_create_table": False, "use_logical_type": True}, kw
+
+
+def synthetic_table():
+    from pipeline.run_daily import add_reporting_action
+    scores = pd.DataFrame({"psrk": ["e", "f"], "platform": ["Tiktok", "Tiktok"], "model_score": [0.9, 0.1],
+                           "model_threshold": [0.53, 0.53], "model_horizon": [30, 30],
+                           "model_version": ["boost_detector_v2.3 (day 30, train < 2026-07-01)"] * 2})
+    return to_table(add_reporting_action(classify(flags(), scores, dt.date(2026, 10, 7))))
+
+
+def test_merge_into_test_tables():
+    """A test write touches only the _TEST tables; a real write creates, stages and MERGEs in that order."""
+    from pipeline.run_daily import merge_into
+    t, ran, loads = synthetic_table(), [], []
+    merge_into(ran.append, lambda f, name, db, schema: loads.append((name, db, schema, len(f))), t, "DB.SANDBOX_X",
+               "PAID_CLASSIFICATION__POST_TEST")
+    assert loads == [("PAID_CLASSIFICATION__POST_TEST_STAGE", "DB", "SANDBOX_X", len(t))]
+    assert [s.split("(")[0].split()[:3] for s in ran] == [["CREATE", "TABLE", "IF"], ["CREATE", "TABLE", "IF"], ["MERGE", "INTO", "DB.SANDBOX_X.PAID_CLASSIFICATION__POST_TEST"]]
+    import re
+    names = {n for s in ran for n in re.findall(r"PAID_CLASSIFICATION__POST\w*", s)}
+    assert names == {"PAID_CLASSIFICATION__POST_TEST", "PAID_CLASSIFICATION__POST_TEST_STAGE"}, names
+    ran.clear()
+    merge_into(ran.append, lambda *a: None, t, "DB.SANDBOX_X")
+    assert "MERGE INTO DB.SANDBOX_X.PAID_CLASSIFICATION__POST t" in ran[-1] and "_TEST" not in " ".join(ran)
+
+
+def test_snowflake_proc_gate():
+    """The procedure writes only when the after-run checks pass, logs every call, and reads nothing it should not."""
+    import os
+    import tempfile
+    import pipeline.run_daily as rd
+    from pipeline import snowflake_proc
+    from pipeline.package_proc import build
+    cwd, orig = os.getcwd(), (rd.snowflake_inputs, rd.build_table)
+    with tempfile.TemporaryDirectory() as imp:
+        build(os.path.join(imp, snowflake_proc.CODE_ZIP))
+        try:
+            good = synthetic_table()
+            rd.snowflake_inputs = lambda q: (None, {})
+            rd.build_table = lambda flags, day, **files: good
+            s = FakeSnowflake()
+            out = snowflake_proc.run(s, "2026-10-07", None, import_dir=imp)              # read only: nothing written
+            assert out["written"] is None and not s.statements and not s.loaded
+            out = snowflake_proc.run(s, "2026-10-07", "DB.SANDBOX_X", test_rows=3, import_dir=imp)
+            assert out["checks"]["all_run_checks_passed"] and out["written"]["rows"] == 3
+            assert list(s.loaded) == ["DB.SANDBOX_X.PAID_CLASSIFICATION__POST_TEST_STAGE"]
+            ins = [p for t, p in s.statements if t.startswith("INSERT INTO DB.SANDBOX_X.PAID_CLASSIFICATION__RUN_LOG")]
+            assert len(ins) == 1 and ins[0][1:4] == [True, True, True]                      # test, checks passed, written
+            bad = pd.concat([good, good.iloc[[0]]])                                          # duplicate key: check 1 fails
+            rd.build_table = lambda flags, day, **files: bad
+            s = FakeSnowflake()
+            out = snowflake_proc.run(s, "2026-10-07", "DB.SANDBOX_X", import_dir=imp)
+            assert not out["checks"]["all_run_checks_passed"] and not s.loaded
+            assert not any(t.startswith("MERGE") for t, _ in s.statements)
+            ins = [p for t, p in s.statements if t.startswith("INSERT INTO")]
+            assert len(ins) == 1 and ins[0][1:4] == [False, False, False]
+        finally:
+            rd.snowflake_inputs, rd.build_table = orig
+            os.chdir(cwd)
+
+
 if __name__ == "__main__":
+    test_merge_into_test_tables()
+    test_snowflake_proc_gate()
     test_blind_check_rule()
     test_run_checks()
     test_boost_start_detect()

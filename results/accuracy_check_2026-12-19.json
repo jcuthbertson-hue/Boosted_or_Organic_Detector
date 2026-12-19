@@ -11,15 +11,15 @@
    "posts": 411,
    "paid": 109,
    "precision": 0.938,
-   "recall": 0.826,
-   "f1": 0.878,
+   "recall": 0.835,
+   "f1": 0.883,
    "precision_ci95": [
-    0.886,
+    0.887,
     0.98
    ],
    "recall_ci95": [
-    0.752,
-    0.886
+    0.764,
+    0.897
    ],
    "baseline": {
     "precision": 0.957,

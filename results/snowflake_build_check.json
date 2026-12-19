@@ -1,0 +1,375 @@
+{
+ "rule": "docs/IMPROVEMENT_PLAN.md, Build for Snowflake (written before this comparison)",
+ "build_a": {
+  "scikit_learn": "1.10.0",
+  "file": "build_scores_1.10.0.csv"
+ },
+ "build_b": {
+  "scikit_learn": "1.9.1",
+  "file": "build_scores_1.9.1.csv"
+ },
+ "posts": "fresh-2: published 2026-09-25 or later, scored by the daily run's model step (longest model day)",
+ "scored_in_one_build_only": 0,
+ "platforms": {
+  "Instagram": {
+   "posts": 4424,
+   "same_call_share": 0.9989,
+   "paid_in_a_only": 2,
+   "paid_in_b_only": 3,
+   "paid_calls": [
+    722,
+    723
+   ],
+   "score_difference": {
+    "median": 0.0,
+    "p95": 0.0008,
+    "max": 0.1253
+   },
+   "thresholds_by_day": {
+    "14": [
+     0.54,
+     0.54
+    ],
+    "30": [
+     0.53,
+     0.52
+    ],
+    "60": [
+     0.49,
+     0.49
+    ]
+   }
+  },
+  "Tiktok": {
+   "posts": 3048,
+   "same_call_share": 0.9997,
+   "paid_in_a_only": 0,
+   "paid_in_b_only": 1,
+   "paid_calls": [
+    520,
+    521
+   ],
+   "score_difference": {
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 0.0886
+   },
+   "thresholds_by_day": {
+    "14": [
+     0.3,
+     0.3
+    ],
+    "30": [
+     0.48,
+     0.48
+    ],
+    "60": [
+     0.63,
+     0.62
+    ]
+   }
+  }
+ },
+ "decision_set_targets_passed": {
+  "a": 4,
+  "b": 4
+ },
+ "decision_set_targets": {
+  "a": {
+   "Instagram": {
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": false,
+    "C6": false
+   },
+   "Tiktok": {
+    "C1": false,
+    "C2": false,
+    "C3": false,
+    "C4": true,
+    "C6": false
+   }
+  },
+  "b": {
+   "Instagram": {
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": false,
+    "C6": false
+   },
+   "Tiktok": {
+    "C1": false,
+    "C2": false,
+    "C3": false,
+    "C4": true,
+    "C6": false
+   }
+  }
+ },
+ "decision_set_metrics": {
+  "a": {
+   "Tiktok_h14": {
+    "precision": 0.742,
+    "recall": 0.852,
+    "f1": 0.793,
+    "material_recall": 0.852,
+    "ece": 0.051,
+    "posts": 226,
+    "paid": 27
+   },
+   "Instagram_h14": {
+    "precision": 0.926,
+    "recall": 0.758,
+    "f1": 0.833,
+    "material_recall": 0.742,
+    "ece": 0.07,
+    "posts": 205,
+    "paid": 33
+   },
+   "Tiktok_h30": {
+    "precision": 0.768,
+    "recall": 0.896,
+    "f1": 0.827,
+    "material_recall": 0.896,
+    "ece": 0.073,
+    "posts": 248,
+    "paid": 48
+   },
+   "Instagram_h30": {
+    "precision": 0.943,
+    "recall": 0.877,
+    "f1": 0.909,
+    "material_recall": 0.909,
+    "ece": 0.033,
+    "posts": 251,
+    "paid": 57
+   },
+   "Tiktok_h60": {
+    "precision": 0.77,
+    "recall": 0.94,
+    "f1": 0.847,
+    "material_recall": 0.94,
+    "ece": 0.069,
+    "posts": 251,
+    "paid": 50
+   },
+   "Instagram_h60": {
+    "precision": 0.922,
+    "recall": 0.894,
+    "f1": 0.908,
+    "material_recall": 0.935,
+    "ece": 0.023,
+    "posts": 270,
+    "paid": 66
+   }
+  },
+  "b": {
+   "Tiktok_h14": {
+    "precision": 0.742,
+    "recall": 0.852,
+    "f1": 0.793,
+    "material_recall": 0.852,
+    "ece": 0.051,
+    "posts": 226,
+    "paid": 27
+   },
+   "Instagram_h14": {
+    "precision": 0.926,
+    "recall": 0.758,
+    "f1": 0.833,
+    "material_recall": 0.742,
+    "ece": 0.07,
+    "posts": 205,
+    "paid": 33
+   },
+   "Tiktok_h30": {
+    "precision": 0.768,
+    "recall": 0.896,
+    "f1": 0.827,
+    "material_recall": 0.896,
+    "ece": 0.073,
+    "posts": 248,
+    "paid": 48
+   },
+   "Instagram_h30": {
+    "precision": 0.944,
+    "recall": 0.895,
+    "f1": 0.919,
+    "material_recall": 0.927,
+    "ece": 0.033,
+    "posts": 251,
+    "paid": 57
+   },
+   "Tiktok_h60": {
+    "precision": 0.77,
+    "recall": 0.94,
+    "f1": 0.847,
+    "material_recall": 0.94,
+    "ece": 0.069,
+    "posts": 251,
+    "paid": 50
+   },
+   "Instagram_h60": {
+    "precision": 0.922,
+    "recall": 0.894,
+    "f1": 0.908,
+    "material_recall": 0.935,
+    "ece": 0.02,
+    "posts": 270,
+    "paid": 66
+   }
+  }
+ },
+ "wider_check_metrics": {
+  "a": {
+   "Tiktok_h14": {
+    "precision": 0.692,
+    "recall": 0.88,
+    "f1": 0.775,
+    "material_recall": 0.88,
+    "posts": 1010,
+    "paid": 184
+   },
+   "Instagram_h14": {
+    "precision": 0.94,
+    "recall": 0.768,
+    "f1": 0.845,
+    "material_recall": 0.764,
+    "posts": 1306,
+    "paid": 327
+   },
+   "Tiktok_h30": {
+    "precision": 0.71,
+    "recall": 0.88,
+    "f1": 0.786,
+    "material_recall": 0.88,
+    "posts": 769,
+    "paid": 175
+   },
+   "Instagram_h30": {
+    "precision": 0.957,
+    "recall": 0.846,
+    "f1": 0.898,
+    "material_recall": 0.854,
+    "posts": 1026,
+    "paid": 312
+   },
+   "Tiktok_h60": {
+    "precision": 0.783,
+    "recall": 0.865,
+    "f1": 0.822,
+    "material_recall": 0.865,
+    "posts": 414,
+    "paid": 96
+   },
+   "Instagram_h60": {
+    "precision": 0.923,
+    "recall": 0.845,
+    "f1": 0.882,
+    "material_recall": 0.862,
+    "posts": 487,
+    "paid": 142
+   }
+  },
+  "b": {
+   "Tiktok_h14": {
+    "precision": 0.692,
+    "recall": 0.88,
+    "f1": 0.775,
+    "material_recall": 0.88,
+    "posts": 1010,
+    "paid": 184
+   },
+   "Instagram_h14": {
+    "precision": 0.94,
+    "recall": 0.768,
+    "f1": 0.845,
+    "material_recall": 0.764,
+    "posts": 1306,
+    "paid": 327
+   },
+   "Tiktok_h30": {
+    "precision": 0.71,
+    "recall": 0.88,
+    "f1": 0.786,
+    "material_recall": 0.88,
+    "posts": 769,
+    "paid": 175
+   },
+   "Instagram_h30": {
+    "precision": 0.957,
+    "recall": 0.849,
+    "f1": 0.9,
+    "material_recall": 0.857,
+    "posts": 1026,
+    "paid": 312
+   },
+   "Tiktok_h60": {
+    "precision": 0.783,
+    "recall": 0.865,
+    "f1": 0.822,
+    "material_recall": 0.865,
+    "posts": 414,
+    "paid": 96
+   },
+   "Instagram_h60": {
+    "precision": 0.923,
+    "recall": 0.845,
+    "f1": 0.882,
+    "material_recall": 0.862,
+    "posts": 487,
+    "paid": 142
+   }
+  }
+ },
+ "daily_table": {
+  "Instagram": {
+   "posts": 5798,
+   "same_reporting_action_share": 0.9995,
+   "same_paid_status_share": 0.9995
+  },
+  "Tiktok": {
+   "posts": 3772,
+   "same_reporting_action_share": 0.9997,
+   "same_paid_status_share": 0.9997
+  }
+ },
+ "rule_result": {
+  "1_same_call_98pct_per_platform": true,
+  "2_targets_at_least_build_a": true,
+  "use_build_b_in_snowflake": true
+ },
+ "rollback_v2_2": {
+  "note": "v2.2 is the rollback model (pipeline/run_daily.py V2_MODELS). Also rebuilt with 1.9.1 from the same frozen files. Information only: no rule was written for it before this comparison.",
+  "thresholds_changed": {
+   "Tiktok_h60": [
+    0.63,
+    0.62
+   ],
+   "Instagram_h30": [
+    0.57,
+    0.62
+   ]
+  },
+  "platforms": {
+   "Instagram": {
+    "posts": 4424,
+    "same_call_share": 0.9984,
+    "paid_in_a_only": 6,
+    "paid_in_b_only": 1
+   },
+   "Tiktok": {
+    "posts": 3048,
+    "same_call_share": 0.9993,
+    "paid_in_a_only": 0,
+    "paid_in_b_only": 2
+   }
+  }
+ },
+ "reproducibility": {
+  "refit_1.10.0_vs_files_in_use": "identical: largest score difference 3e-16 on 7,472 fresh-2 posts; same thresholds",
+  "decision_set_eval_rerun": "identical: 4 targets, same metrics as results/fresh2_eval_day30.json"
+ }
+}

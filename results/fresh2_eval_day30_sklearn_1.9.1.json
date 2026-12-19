@@ -1,0 +1,336 @@
+{
+ "fresh2_from": "2026-09-25",
+ "data_date": "2026-12-19",
+ "pub_to": "2026-10-09",
+ "horizons": [
+  14,
+  30,
+  60
+ ],
+ "models_note": "v2.3 rebuilt 2026-12-19 with scikit-learn 1.9.1 (Snowflake's newest) from the frozen files in results/refit_2026-12-19/inputs.json; same recipe and thresholds rule; v2.2 not scored here",
+ "role": "build check: the scikit-learn 1.9.1 build on the decision set; the rule result here is not used (docs/IMPROVEMENT_PLAN.md, Build for Snowflake)",
+ "sets": {
+  "v2.3": {
+   "metrics": {
+    "Tiktok_h14": {
+     "precision": 0.7419354838709677,
+     "recall": 0.8518518518518519,
+     "f1": 0.7931034482758621,
+     "tp": 23,
+     "fp": 8,
+     "fn": 4,
+     "tn": 191,
+     "material_recall": 0.8518518518518519,
+     "n_material": 27,
+     "n": 226,
+     "n_pos": 27,
+     "roc_auc": 0.964824120603015,
+     "pr_auc": 0.8070058979597423,
+     "ece": 0.050557778128631256,
+     "ci95": {
+      "precision": [
+       0.5908799533799534,
+       0.8966379310344827
+      ],
+      "recall": [
+       0.7,
+       0.9655172413793104
+      ],
+      "f1": [
+       0.657875939849624,
+       0.9014222590444628
+      ],
+      "material_recall": [
+       0.7,
+       0.9655172413793104
+      ],
+      "roc_auc": [
+       0.9355251028592261,
+       0.9873338860099943
+      ],
+      "pr_auc": [
+       0.6597575070703307,
+       0.9305035137287238
+      ]
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
+    },
+    "Instagram_h14": {
+     "precision": 0.9259259259259259,
+     "recall": 0.7575757575757576,
+     "f1": 0.8333333333333334,
+     "tp": 25,
+     "fp": 2,
+     "fn": 8,
+     "tn": 170,
+     "material_recall": 0.7419354838709677,
+     "n_material": 31,
+     "n": 205,
+     "n_pos": 33,
+     "roc_auc": 0.9767441860465117,
+     "pr_auc": 0.9153483541520036,
+     "ece": 0.07031553257741124,
+     "ci95": {
+      "precision": [
+       0.8,
+       1.0
+      ],
+      "recall": [
+       0.605909090909091,
+       0.9
+      ],
+      "f1": [
+       0.709582542694497,
+       0.9254272117672506
+      ],
+      "material_recall": [
+       0.5767857142857142,
+       0.8929495073891626
+      ],
+      "roc_auc": [
+       0.9538111139235578,
+       0.9923081140350877
+      ],
+      "pr_auc": [
+       0.8310150102592874,
+       0.9692219422906927
+      ]
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
+    },
+    "Tiktok_h30": {
+     "precision": 0.7678571428571429,
+     "recall": 0.8958333333333334,
+     "f1": 0.8269230769230769,
+     "tp": 43,
+     "fp": 13,
+     "fn": 5,
+     "tn": 187,
+     "material_recall": 0.8958333333333334,
+     "n_material": 48,
+     "n": 248,
+     "n_pos": 48,
+     "roc_auc": 0.95125,
+     "pr_auc": 0.8372834764552572,
+     "ece": 0.07344250161001765,
+     "ci95": {
+      "precision": [
+       0.6595623791102514,
+       0.8723573117190139
+      ],
+      "recall": [
+       0.8,
+       0.976757399577167
+      ],
+      "f1": [
+       0.7415730337078652,
+       0.9009273979862215
+      ],
+      "material_recall": [
+       0.8,
+       0.976757399577167
+      ],
+      "roc_auc": [
+       0.922296324352912,
+       0.9772585408217974
+      ],
+      "pr_auc": [
+       0.7392630674419258,
+       0.926058740208017
+      ]
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
+    },
+    "Instagram_h30": {
+     "precision": 0.9444444444444444,
+     "recall": 0.8947368421052632,
+     "f1": 0.918918918918919,
+     "tp": 51,
+     "fp": 3,
+     "fn": 6,
+     "tn": 191,
+     "material_recall": 0.9272727272727272,
+     "n_material": 55,
+     "n": 251,
+     "n_pos": 57,
+     "roc_auc": 0.9908663411105082,
+     "pr_auc": 0.9772037213541298,
+     "ece": 0.03258896041655289,
+     "ci95": {
+      "precision": [
+       0.8792663617171006,
+       1.0
+      ],
+      "recall": [
+       0.8147834274952919,
+       0.9666666666666667
+      ],
+      "f1": [
+       0.8599953271028036,
+       0.9672263352723426
+      ],
+      "material_recall": [
+       0.8548313782991203,
+       0.9830508474576272
+      ],
+      "roc_auc": [
+       0.9774227345790637,
+       0.9988396701102604
+      ],
+      "pr_auc": [
+       0.9489053391745846,
+       0.9960752533769407
+      ]
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
+    },
+    "Tiktok_h60": {
+     "precision": 0.7704918032786885,
+     "recall": 0.94,
+     "f1": 0.8468468468468469,
+     "tp": 47,
+     "fp": 14,
+     "fn": 3,
+     "tn": 187,
+     "material_recall": 0.94,
+     "n_material": 50,
+     "n": 251,
+     "n_pos": 50,
+     "roc_auc": 0.9189054726368158,
+     "pr_auc": 0.6754245311251242,
+     "ece": 0.06911296381865509,
+     "ci95": {
+      "precision": [
+       0.6530045351473922,
+       0.8750548245614035
+      ],
+      "recall": [
+       0.8599912280701755,
+       1.0
+      ],
+      "f1": [
+       0.7691860465116277,
+       0.9108965896589658
+      ],
+      "material_recall": [
+       0.8599912280701755,
+       1.0
+      ],
+      "roc_auc": [
+       0.8595295631618596,
+       0.9655987260964755
+      ],
+      "pr_auc": [
+       0.545132533244957,
+       0.8282502255685944
+      ]
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
+    },
+    "Instagram_h60": {
+     "precision": 0.921875,
+     "recall": 0.8939393939393939,
+     "f1": 0.9076923076923077,
+     "tp": 59,
+     "fp": 5,
+     "fn": 7,
+     "tn": 199,
+     "material_recall": 0.9354838709677419,
+     "n_material": 62,
+     "n": 270,
+     "n_pos": 66,
+     "roc_auc": 0.9826945929887108,
+     "pr_auc": 0.964810200210701,
+     "ece": 0.02004008942817404,
+     "ci95": {
+      "precision": [
+       0.859375,
+       0.9841269841269841
+      ],
+      "recall": [
+       0.8142857142857143,
+       0.9625754310344827
+      ],
+      "f1": [
+       0.8552525466893041,
+       0.9572649572649572
+      ],
+      "material_recall": [
+       0.8714170506912442,
+       0.9855124223602485
+      ],
+      "roc_auc": [
+       0.9635621463384413,
+       0.9960060792349726
+      ],
+      "pr_auc": [
+       0.9331554479696655,
+       0.9896937266474266
+      ]
+     },
+     "published": [
+      "2026-09-25",
+      "2026-10-09"
+     ]
+    }
+   },
+   "targets": {
+    "Instagram": {
+     "model": "Instagram_h30",
+     "C1": true,
+     "C2": true,
+     "C3": true,
+     "C4": false,
+     "c4_matched": {
+      "posts": 194,
+      "f1_day30": 0.9195402298850575,
+      "f1_day14": 0.8333333333333334,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
+     "C6": false,
+     "tagged_posts": 16,
+     "tagged_flagged": 14,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
+    },
+    "Tiktok": {
+     "model": "Tiktok_h30",
+     "C1": false,
+     "C2": false,
+     "C3": false,
+     "C4": true,
+     "c4_matched": {
+      "posts": 223,
+      "f1_day30": 0.75,
+      "f1_day14": 0.7931034482758621,
+      "note": "posts scored at both day 14 and day 30; tests the F1 half of C4 only (the coverage half, 85% or more scored, is not computed here)"
+     },
+     "C6": false,
+     "tagged_posts": 25,
+     "tagged_flagged": 22,
+     "tagged_note": "pools the day-14, 30 and 60 models: a tagged post counts as flagged if any model flagged it"
+    }
+   },
+   "targets_passed": 4
+  }
+ },
+ "scored_pub_to": "2026-10-09",
+ "decision": {
+  "use": "v2.3",
+  "rule": "more targets passed; a tie keeps v2.2"
+ }
+}

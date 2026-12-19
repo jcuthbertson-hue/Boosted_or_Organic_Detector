@@ -1,10 +1,12 @@
-# Exact versions used for the 2026-12-19 refit of v2.2 / v2.3 and the end-to-end pipeline run (Python 3.13).
-# Saved models (joblib) need the same scikit-learn version to load safely.
+# Exact versions for training, the daily run and the Snowflake procedure (Python 3.13). They match the packages
+# Snowflake offers for Python 3.13 (checked 2026-12-19; scikit-learn 1.9.1 is its newest), so one model file loads in
+# both places. A joblib model loads safely only in the scikit-learn version that built it.
+# v2.3 in use = the 1.9.1 build (results/snowflake_build_check.json); the evaluated 1.10.0 build is archived.
 joblib==1.6.0
 numpy==2.5.3
 pandas==3.0.5
-pyarrow==26.0.1
+pyarrow==26.0.0
 python-dateutil==2.9.0.post0
-scikit-learn==1.10.0
+scikit-learn==1.9.1
 scipy==1.18.1
 threadpoolctl==3.8.0

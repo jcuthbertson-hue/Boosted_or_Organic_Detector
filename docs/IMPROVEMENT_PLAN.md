@@ -193,6 +193,7 @@ hits. UNVERIFIED until the paid team confirms.
 After this look fresh-2 is used. From here:
 - Monitoring only: `detector/accuracy_check.py` each month on posts 60-120 days old (no model choice is made on it).
   2026-12-19: Instagram precision 93.8%, recall 82.6% (411 posts, 109 paid); TikTok 78.5% and 89.9% (353, 69): no alert.
+  Re-run with the 1.9.1 build in use (see Build for Snowflake): Instagram recall 83.5%, the rest unchanged.
   Those posts are also in the clean test, so this first run cannot show a drop; posts outside it enter from February 2027.
 - A new model needs a new clean set (posts published after 2026-12-19) and a rule written here before it is scored.
 - Training files are frozen with each refit (SHA-256 in `results/refit_<date>/inputs.json`) so a model can be rebuilt.
@@ -233,3 +234,13 @@ the 1.10.0 build only if both hold:
    targets as the 1.10.0 build (4).
 
 If either fails, keep the 1.10.0 build and run outside Snowflake (service user, `docs/DEPLOY.md` section 1).
+
+**Result (2026-12-19): the 1.9.1 build replaces the 1.10.0 build** (`results/snowflake_build_check.json`).
+1. Same call on 99.89% of Instagram fresh-2 posts (5 of 4,424 differ) and 99.97% of TikTok (1 of 3,048): pass.
+2. Decision set: 4 targets for both builds, passed and failed in the same places: pass.
+Two of six thresholds moved by 0.01 (TikTok day 60: 0.63 to 0.62; Instagram day 30: 0.53 to 0.52). TikTok results are
+identical; Instagram day 30 finds one more paid post on each fresh-2 set (`results/fresh2_eval_day30_sklearn_1.9.1.json`,
+`results/fresh2_eval_day30_all_sklearn_1.9.1.json`). In the daily table, 4 of 9,570 posts change their reporting action.
+Checks behind the result: rebuilt with 1.10.0, the recipe reproduces the files in use exactly (largest score
+difference 3e-16), and the decision-set evaluation reproduces exactly. The 1.10.0 build is archived, not deleted.
+`requirements-lock.txt` now pins Snowflake's versions, so the next build loads in both places.

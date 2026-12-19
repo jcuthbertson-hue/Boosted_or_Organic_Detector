@@ -1,0 +1,65 @@
+{
+ "run_date": "2026-12-19",
+ "posts_offline": 9570,
+ "posts_procedure": 9570,
+ "only_in_one": 0,
+ "columns_compared": 35,
+ "cells_that_differ_by_column": {},
+ "read_only_call": {
+  "written": null,
+  "checks_passed": true
+ },
+ "test_write": {
+  "written": {
+   "table": "DB.SANDBOX_TEST.PAID_CLASSIFICATION__POST_TEST",
+   "rows": 500
+  },
+  "stage_tables_loaded": [
+   "DB.SANDBOX_TEST.PAID_CLASSIFICATION__POST_TEST_STAGE"
+  ],
+  "statements": [
+   "CREATE TABLE IF NOT EXISTS DB.SANDBOX_TEST.PAID_CLASSIFICATION__RUN_LOG",
+   "SELECT SUMMARY FROM DB.SANDBOX_TEST.PAID_CLASSIFICATION__RUN_LOG WHERE WRITTEN A",
+   "CREATE TABLE IF NOT EXISTS DB.SANDBOX_TEST.PAID_CLASSIFICATION__POST_TEST",
+   "CREATE TABLE IF NOT EXISTS DB.SANDBOX_TEST.PAID_CLASSIFICATION__POST_TEST_STAGE ",
+   "MERGE INTO DB.SANDBOX_TEST.PAID_CLASSIFICATION__POST_TEST t\nUSING DB.SANDBOX_TES",
+   "INSERT INTO DB.SANDBOX_TEST.PAID_CLASSIFICATION__RUN_LOG SELECT ?, CURRENT_TIMES"
+  ]
+ },
+ "full_write": {
+  "written": {
+   "table": "DB.SANDBOX_TEST.PAID_CLASSIFICATION__POST",
+   "rows": 9570
+  },
+  "checks": {
+   "1_one_row_per_post": {
+    "duplicate_keys": 0
+   },
+   "2_action_and_reason": {
+    "missing_action": 0,
+    "missing_reason": 0
+   },
+   "3_range_order": {
+    "rows_with_range": 7039,
+    "rows_out_of_order": 0
+   },
+   "5_model_version": {
+    "scored_rows": 7472,
+    "other_version": 0
+   },
+   "4_action_shares_vs_last_run": {
+    "status": "not run: no earlier run to compare with"
+   },
+   "all_run_checks_passed": true
+  }
+ },
+ "model_files": [
+  "boost_detector_v2_3_instagram_h14.joblib",
+  "boost_detector_v2_3_instagram_h30.joblib",
+  "boost_detector_v2_3_instagram_h60.joblib",
+  "boost_detector_v2_3_tiktok_h14.joblib",
+  "boost_detector_v2_3_tiktok_h30.joblib",
+  "boost_detector_v2_3_tiktok_h60.joblib"
+ ],
+ "note": "fake session: plumbing and table equality only; Snowflake types, grants and runtime are not tested here"
+}

@@ -16,7 +16,7 @@
      "public_view_share": 0.047
     },
     "KEEP": {
-     "posts": 3254,
+     "posts": 3253,
      "post_share": 0.561,
      "public_view_share": 0.26
     },
@@ -26,7 +26,7 @@
      "public_view_share": 0.142
     },
     "TRIM": {
-     "posts": 572,
+     "posts": 573,
      "post_share": 0.099,
      "public_view_share": 0.468
     },
@@ -37,22 +37,22 @@
     }
    },
    "by_paid_status": {
-    "ORGANIC_PREDICTED": 2537,
+    "ORGANIC_PREDICTED": 2536,
     "ORGANIC_MEASURED": 1287,
     "NOT_SCORED": 983,
     "PAID_MEASURED": 508,
-    "PAID_PREDICTED": 185,
+    "PAID_PREDICTED": 186,
     "PAID_CONFIRMED": 170,
     "PAID_LOGGED": 128
    },
    "by_organic_confidence": {
     "measured": 419,
     "none": 171,
-    "low": 157,
+    "low": 158,
     "high": 127,
     "medium": 117
    },
-   "boosted_with_organic_range": 0.827,
+   "boosted_with_organic_range": 0.828,
    "model_versions": {
     "boost_detector_v2.3 (day 30, train < 2026-07-01)": 1913,
     "boost_detector_v2.3 (day 60, train < 2026-07-01)": 1477,
@@ -72,12 +72,12 @@
      "public_view_share": 0.014
     },
     "KEEP": {
-     "posts": 2467,
+     "posts": 2466,
      "post_share": 0.654,
      "public_view_share": 0.031
     },
     "TRIM": {
-     "posts": 611,
+     "posts": 612,
      "post_share": 0.162,
      "public_view_share": 0.942
     },
@@ -88,14 +88,14 @@
     }
    },
    "by_paid_status": {
-    "ORGANIC_PREDICTED": 2467,
+    "ORGANIC_PREDICTED": 2466,
     "NOT_SCORED": 694,
     "PAID_CONFIRMED": 247,
-    "PAID_PREDICTED": 204,
+    "PAID_PREDICTED": 205,
     "PAID_LOGGED": 160
    },
    "by_organic_confidence": {
-    "low": 246,
+    "low": 247,
     "medium": 141,
     "none": 113,
     "high": 111

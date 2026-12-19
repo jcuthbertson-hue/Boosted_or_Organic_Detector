@@ -1,6 +1,6 @@
 """Daily paid classification run. The offline path has run end to end (2026-12-19: 9,570 posts, about 30 seconds;
-tests/test_pipeline.py). The Snowflake read/write path has NOT been run yet (no service account or write schema yet):
-see docs/DEPLOY.md.
+tests/test_pipeline.py). The Snowflake read/write path has NOT been run yet: see docs/DEPLOY.md. Inside Snowflake, the
+same steps run as a stored procedure (pipeline/snowflake_proc.py, sql/17_snowflake_daily_task.sql).
 
 Steps
   1. sql/05_boost_flags.sql                 evidence tier + organic-estimate inputs, every IG / TikTok campaign post
@@ -262,7 +262,8 @@ def to_table(d):
     return pd.DataFrame({k: (d[v] if v in d else pd.Series([None] * len(d))) for k, v in OUT_COLS.items()})
 
 
-def write_parquet(table, path):
+def typed(table):
+    """The table with the sql/09 column types (dates, booleans, whole numbers), for Parquet and for the Snowflake load."""
     import pyarrow as pa
     t = table.copy()
     for c in ["POST_PUBLISHED_DATE", "BOOST_START_DATE", "BOOST_START_DETECTED_DATE", "FIRST_SPEND_DATE", "RUN_DATE"]:
@@ -273,6 +274,11 @@ def write_parquet(table, path):
               "VIEWS_PUBLIC_PREBOOST", "PREBOOST_AGE_DAYS", "POST_AGE_DAYS", "MODEL_HORIZON_DAYS", "ORGANIC_VIEWS_EST", "ORGANIC_VIEWS_LOW", "ORGANIC_VIEWS_HIGH",
               "PAID_VIEWS_ON_PLATFORM_EST"]:
         t[c] = pd.to_numeric(t[c], errors="coerce").round().astype("Int64")
+    return t
+
+
+def write_parquet(table, path):
+    t = typed(table)
     if "POST_URL" in t and t["POST_URL"].isna().all():
         t = t.drop(columns="POST_URL")
     t.to_parquet(path, index=False)   # UPPERCASE names = the Snowflake table columns (sql/09), so COPY INTO matches by name
@@ -309,7 +315,9 @@ def read_flags(path, optin_live=None, tier_changes=None):
     return f
 
 
-# ---------- Snowflake (untested scaffold) ----------
+# ---------- Snowflake ----------
+# Two ways in, same code: a service user from outside (connect / query / write below) or a stored procedure inside
+# Snowflake (pipeline/snowflake_proc.py). Neither has run against Snowflake yet (docs/DEPLOY.md).
 def connect():
     import snowflake.connector
     kw = {k: os.environ[f"SNOWFLAKE_{k.upper()}"] for k in ["account", "user", "role", "warehouse"]}
@@ -329,18 +337,78 @@ def query(conn, path):
     return df
 
 
-def write(conn, table, target_schema):
-    from snowflake.connector.pandas_tools import write_pandas
+def _lines_file(q):
+    """sql/11, 12, 14 and 15 return one pipe-separated string per post (column s, order rn): the offline file format."""
+    q = q.sort_values("rn")
+    with tempfile.NamedTemporaryFile("w", suffix=".psv", delete=False) as tmp:
+        tmp.write("\n".join(q.s.astype(str)) + "\n")
+    return tmp.name
+
+
+def snowflake_inputs(q, model="v2"):
+    """Read the run's inputs. q(sql_path) returns a DataFrame with lower-case column names.
+    Returns the flags (sql/05) and build_table's file arguments, as temporary files in the offline formats."""
+    flags = q("sql/05_boost_flags.sql")
+    for c in ["pub", "obs_latest", "first_spend", "paid_date", "boost_start"]:
+        flags[c] = pd.to_datetime(flags[c], errors="coerce")
+    files = {}
+    if model == "v1":
+        raw1 = q("sql/02_detector_features_and_labels.sql")
+        with tempfile.NamedTemporaryFile("w", suffix=".psv", delete=False) as tmp:
+            raw1[COLS].to_csv(tmp.name, sep="|", header=False, index=False)
+        files["features"] = tmp.name
+    else:
+        for key, sql in (("features_v2", "sql/11_v2_features_and_labels.sql"), ("features_v2_extra", "sql/12_v2_jump_features.sql"),
+                         ("features_v2_followers", "sql/14_v2_horizon_followers.sql")):
+            files[key] = _lines_file(q(sql))
+    files["series"] = _lines_file(q("sql/15_view_series.sql"))
+    return flags, files
+
+
+def build_table(flags, run_date, model="v2", features=None, features_v2=None, features_v2_extra=None,
+                features_v2_followers=None, series=None):
+    """Steps 3-5: model scores, organic estimate, status and reporting action. Returns the sql/09 table."""
+    series_df = load_series(series) if series and os.path.exists(series) else None
+    if series_df is None:
+        print("no view series: posts with no start date stay not separable")
+    if model == "v2":
+        from detector.features_v2 import load as load_v2
+        raw = load_v2(features_v2, extra=features_v2_extra)
+        raw_hf = load_v2(features_v2, extra=features_v2_extra, horizon_followers=features_v2_followers) \
+            if features_v2_followers and os.path.exists(features_v2_followers) else None
+        d = add_model_note_v2(classify(flags, score_v2(raw, raw_hf), run_date, series_df), raw_hf if raw_hf is not None else raw)
+    else:
+        feats = build(load(features))
+        d = add_model_note(classify(flags, score(feats), run_date, series_df), feats)
+    return to_table(add_reporting_action(d))
+
+
+TABLE = "PAID_CLASSIFICATION__POST"
+
+
+def merge_into(execute, load_stage, table, target_schema, table_name=TABLE):
+    """sql/09: create the table if missing, replace the stage table's rows, MERGE. execute(sql) runs one statement;
+    load_stage(frame, stage_table, database, schema) overwrites the stage table. table_name = TABLE + "_TEST" sends a
+    test write to its own tables (the stage too), so the real table is never touched."""
     db, schema = target_schema.split(".")
     ddl = open("sql/09_paid_classification_table.sql").read().replace("{{TARGET_SCHEMA}}", target_schema)
+    if table_name != TABLE:
+        ddl = ddl.replace(TABLE, table_name)
     create, merge = ddl.split("MERGE INTO", 1)
     create = create[create.index("CREATE TABLE"):]
+    stage = f"{table_name}_STAGE"
+    execute(create)
+    execute(f"CREATE TABLE IF NOT EXISTS {target_schema}.{stage} LIKE {target_schema}.{table_name}")
+    load_stage(typed(table), stage, db, schema)
+    execute("MERGE INTO" + merge)
+
+
+def write(conn, table, target_schema, table_name=TABLE):
+    from snowflake.connector.pandas_tools import write_pandas
     cur = conn.cursor()
-    cur.execute(create)
-    cur.execute(f"CREATE TABLE IF NOT EXISTS {target_schema}.PAID_CLASSIFICATION__POST_STAGE LIKE {target_schema}.PAID_CLASSIFICATION__POST")
-    write_pandas(conn, table, "PAID_CLASSIFICATION__POST_STAGE", database=db, schema=schema, overwrite=True,
-                 auto_create_table=False, use_logical_type=True)
-    cur.execute("MERGE INTO" + merge)
+    merge_into(cur.execute, lambda t, name, db, schema: write_pandas(conn, t, name, database=db, schema=schema, overwrite=True,
+                                                                     auto_create_table=False, use_logical_type=True),
+               table, target_schema, table_name)
 
 
 def main():
@@ -363,46 +431,13 @@ def main():
 
     if a.snowflake:
         conn = connect()
-        flags = query(conn, "sql/05_boost_flags.sql")
-        for c in ["pub", "obs_latest", "first_spend", "paid_date", "boost_start"]:
-            flags[c] = pd.to_datetime(flags[c], errors="coerce")
-        if a.model == "v1":
-            raw1 = query(conn, "sql/02_detector_features_and_labels.sql")
-            with tempfile.NamedTemporaryFile("w", suffix=".psv", delete=False) as tmp:
-                raw1[COLS].to_csv(tmp.name, sep="|", header=False, index=False)
-            features = build(load(tmp.name))
-        else:   # sql/11 and sql/12 return one pipe-separated string per post (column s), read by detector.features_v2.load
-            paths = {}
-            for name, sql in (("raw", "sql/11_v2_features_and_labels.sql"), ("extra", "sql/12_v2_jump_features.sql"),
-                              ("followers", "sql/14_v2_horizon_followers.sql")):
-                q = query(conn, sql).sort_values("rn")
-                with tempfile.NamedTemporaryFile("w", suffix=".psv", delete=False) as tmp:
-                    tmp.write("\n".join(q.s.astype(str)) + "\n")
-                paths[name] = tmp.name
-            a.features_v2, a.features_v2_extra, a.features_v2_followers = paths["raw"], paths["extra"], paths["followers"]
-        q = query(conn, "sql/15_view_series.sql").sort_values("rn")     # same one-string-per-post format
-        with tempfile.NamedTemporaryFile("w", suffix=".psv", delete=False) as tmp:
-            tmp.write("\n".join(q.s.astype(str)) + "\n")
-        a.series = tmp.name
+        flags, files = snowflake_inputs(lambda path: query(conn, path), a.model)
     else:
         conn = None
         flags = read_flags(a.flags, a.optin_live, a.tier_changes)
-        if a.model == "v1":
-            features = build(load(a.features))
-
-    series = load_series(a.series) if a.series and os.path.exists(a.series) else None
-    if series is None:
-        print("no view series: posts with no start date stay not separable")
-    if a.model == "v2":
-        from detector.features_v2 import load as load_v2
-        raw = load_v2(a.features_v2, extra=a.features_v2_extra)
-        raw_hf = load_v2(a.features_v2, extra=a.features_v2_extra, horizon_followers=a.features_v2_followers) \
-            if a.features_v2_followers and os.path.exists(a.features_v2_followers) else None
-        d = add_model_note_v2(classify(flags, score_v2(raw, raw_hf), pd.Timestamp(a.run_date).date(), series), raw_hf if raw_hf is not None else raw)
-    else:
-        d = add_model_note(classify(flags, score(features), pd.Timestamp(a.run_date).date(), series), features)
-    d = add_reporting_action(d)
-    table = to_table(d)
+        files = {"features": a.features, "features_v2": a.features_v2, "features_v2_extra": a.features_v2_extra,
+                 "features_v2_followers": a.features_v2_followers, "series": a.series}
+    table = build_table(flags, pd.Timestamp(a.run_date).date(), a.model, **files)
     os.makedirs("results", exist_ok=True)
     os.makedirs("outputs", exist_ok=True)   # row-level output: git-ignored
     out = f"outputs/paid_classification_{a.run_date}.csv"
@@ -416,7 +451,7 @@ def main():
         print("wrote", a.parquet)
     if conn is not None and a.target_schema:
         write(conn, table, a.target_schema)
-        print("merged into", f"{a.target_schema}.PAID_CLASSIFICATION__POST")
+        print("merged into", f"{a.target_schema}.{TABLE}")
 
 
 if __name__ == "__main__":

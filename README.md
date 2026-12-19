@@ -28,12 +28,15 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
    were paid through a route the warehouse does not hold, or they are real organic hits. UNVERIFIED: only the paid team
    can confirm; a 40-post blind check for them is ready, with its rule written first (`docs/IMPROVEMENT_PLAN.md`,
    `detector/blind_check.py`). Without that client TikTok is 87% right (`results/false_alarms_v2_3_day30.json`).
-5. **Not live yet.** The full run works from exported files (9,570 posts; after-run checks 1, 2, 3 and 5 passed, check
-   4 needs an earlier run: `results/pipeline_run_summary.json`). Running it in Snowflake
-   each day needs a service account, a write schema and a scheduler: `docs/DEPLOY.md`.
+5. **Not live yet, but the BI team can start it itself.** The full run works from exported files (9,570 posts;
+   after-run checks 1, 2, 3 and 5 passed, check 4 needs an earlier run: `results/pipeline_run_summary.json`). It can run
+   inside Snowflake as a stored procedure and a daily task, owned by the BI role: no service user, no outside scheduler.
+   On the same files that path gives the same table (0 cells differ, `results/snowflake_proc_check.json`), and it writes
+   only when the checks pass. A person runs `sql/17_snowflake_daily_task.sql` step by step: `docs/DEPLOY.md`.
 
 Model in use: **v2.3** (`docs/MODEL_CARD.md`), chosen over v2.2 by the rule written before the test. The two are
-practically the same model. A monthly check scores posts whose paid labels have settled
+practically the same model. It is built with scikit-learn 1.9.1, the newest Snowflake offers: same call as the evaluated
+build on 99.9% of new posts, same targets (`results/snowflake_build_check.json`). A monthly check scores posts whose paid labels have settled
 (`results/accuracy_check_2026-12-19.json`). Its first run uses posts that are also in the clean test, so it confirms the
 set-up but cannot show a drop yet; posts outside the clean test enter it from the February 2027 run.
 
@@ -205,8 +208,9 @@ opt-in still changed), marks Instagram posts with live opt-in >= 90% of public v
 then 30, then 14), adds the organic
 estimate (`reconcile/estimate.py`) with a likely range, sets `REPORTING_ACTION`, and MERGEs into
 `PAID_CLASSIFICATION__POST` (`sql/09`). The logic is tested offline (`python3 -m tests.test_pipeline`), and the full run
-has worked end to end from exported files (2026-12-19). The Snowflake read/write path is NOT tested yet: it needs a
-service account and a schema we may write to (`docs/DEPLOY.md`).
+has worked end to end from exported files (2026-12-19). The Snowflake read/write path is NOT tested in Snowflake yet.
+The recommended way in is a stored procedure and a task in a BI sandbox (`pipeline/snowflake_proc.py`,
+`sql/17_snowflake_daily_task.sql`, `docs/DEPLOY.md`).
 
 ## All-post export (Parquet)
 
@@ -313,12 +317,14 @@ python3 -m pipeline.summarize_run outputs/paid_classification_<date>.csv --scope
 | `sql/14_v2_horizon_followers.sql` | Follower count known at day 14 / 30 / 60 (v2.2 leak repair) |
 | `sql/15_view_series.sql` | Daily public views, days 0-90, for the view-jump boost start |
 | `sql/16_unlinked_ads_check.sql` | Read-only check: ads our TikTok link misses (no item id, or item not tracked) vs the false alarms of one client; keys set at run time, not stored |
+| `sql/17_snowflake_daily_task.sql` | For a person: run the daily table inside Snowflake (package check, stage, procedure, read-only call, 500-post test write, task), with undo |
 | `docs/IMPROVEMENT_PLAN.md` | v2 targets and every change, logged before the held-out evaluation |
 | `docs/USER_GUIDE.md` | How to read and use the daily table (for reporting teams) |
 | `docs/MODEL_CARD.md` | The model in use: inputs, labels, results on new posts, known limits |
-| `docs/DEPLOY.md` | What is needed to run it daily in Snowflake, checks, monthly check, retrain and rollback |
+| `docs/DEPLOY.md` | How to run it daily in Snowflake (route A: procedure and task by the BI team; route B: service user), checks, monthly check, retrain and rollback |
 | `reconcile/` | Subtraction test, TikTok check, organic curve, production organic estimate, coverage from the daily table |
 | `detector/` | Features, train / test protocol, full evaluation, scoring |
-| `pipeline/`, `tests/` | Daily run, run summary and offline tests (`.github/workflows/tests.yml` runs them on every push) |
+| `pipeline/`, `tests/` | Daily run, run summary and offline tests (`.github/workflows/tests.yml` runs them on every push); `pipeline/snowflake_proc.py` = the same run as a Snowflake procedure, `package_proc.py` builds its code file, `proc_check.py` checks it against the offline run |
+| `detector/build_compare.py` | Compares two builds of a model on the same posts (used for the Snowflake build) |
 | `reports/` | HTML report builder and output |
 | `llm/` | LLM prompt, scorer, local-model harness |

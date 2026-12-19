@@ -641,12 +641,14 @@ def now(D):
                   f'{"" if a[p].get("status") == "OK" else " · " + esc(a[p].get("status", ""))}</span>',
                   pct(a[p]["precision"]), pct(a[p]["recall"])] for p, lab in PLATFORMS if "posts" in a[p]]
         cards.append(claim_card("What runs, what does not",
-                                "The monthly accuracy check raised no alert. The daily run is not live in Snowflake yet.",
+                                "The monthly accuracy check raised no alert. The daily run is not live yet; the BI team can start it inside Snowflake.",
                                 table(["Platform", "Calls right", "Paid found"], arows),
                                 f"Monthly check on {day(AC['data_date'], True)}: posts published {day(AC['published'][0])} – {day(AC['published'][1], True)}, "
                                 "day-30 model; it alerts on a drop of more than 10 points. These posts are also in the clean test, so this first run "
-                                "confirms the set-up, not stability; newer posts enter from the February 2027 run. The daily run works from exported files; "
-                                "running it each day needs a Snowflake service account, a write schema and a scheduler (docs/DEPLOY.md). "
+                                "confirms the set-up, not stability; newer posts enter from the February 2027 run. The daily run works from exported files. "
+                                "As a Snowflake procedure it gives the same table (0 cells differ, results/snowflake_proc_check.json) and writes only "
+                                "when its checks pass. A person starts it with sql/17_snowflake_daily_task.sql: no service user, no outside scheduler "
+                                "(docs/DEPLOY.md). "
                                 f"Source: results/accuracy_check_{AC['data_date']}.json.", attrs='id="now-runs"'))
     head = (f'<div class="block-head"><div><h2>Where it stands</h2><p class="card-sub">Data read {when}. '
             "What to use, how often the model is right on new posts, and the one caveat that can change the decision.</p></div></div>")
@@ -1689,7 +1691,8 @@ def faq(D):
          "<p>One row per post: proof tier, paid status, model score (only with no proof), organic views with method and confidence, and, for boosted posts with no "
          "ad date, the boost start found from the view jump (BOOST_START_DETECTED_DATE, PREBOOST_SOURCE). "
          + (f"The latest test file covers {sum(D['PM']['coverage'][p]['posts'] for p in ('Instagram', 'Tiktok')):,} posts (run 2026-10-08). " if D.get("PM") else "")
-         + "The pipeline and its tests are in the repo. It is not scheduled yet: it needs a Snowflake service account and a schema to write to.</p>"),
+         + "The pipeline and its tests are in the repo. It is not scheduled yet. The BI team can schedule it inside Snowflake: a stored procedure "
+         "and a daily task in a BI sandbox (sql/17_snowflake_daily_task.sql).</p>"),
         ("Glossary: sources and terms",
          '<dl class="gloss">' + "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in GLOSSARY) + "</dl>"
          + "<p>Organic truth: BIRA observation time series (public = Nimble, opt-in = private API). Paid: unified paid table and EDW Meta and TikTok ad tables. "
