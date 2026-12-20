@@ -279,3 +279,24 @@ Looked at after the result: among organic posts, higher reach goes with longer w
 their followers or more: watch share 18%). But no confirmed organic post reaches 5x its followers, and the 40 false
 alarms with a watch time reach a median 54x, so a viral organic hit at that reach cannot be ruled out. The caveat stays UNVERIFIED; the paid
 team's blind check decides.
+
+### Reach-flag check (rule written 2026-12-20, before the numbers)
+
+Purpose: `skills/vn-boosted-post-check` flags a post with no paid evidence when its views are 5 times its followers or
+more. The 5x line came from TikTok posts only, after the watch-time result. This check tests the same line, unchanged,
+on both platforms, and says how many known boosts it would catch.
+
+- Set: fresh-2 wider check, v2.3, day 30, all clients (as in the watch-time check). Basis: views at day 30 / followers
+  at day 30; posts with no follower count are left out. All posts, not only posts with a watch time.
+- Groups: paid (paid label), organic clear (organic label, model not paid), false alarms (organic label, model paid).
+- Per platform: posts in each group, and the share of each group at 5x followers or more.
+- Result per platform: 1% or fewer of organic clear posts at 5x or more = "the 5x line holds"; more than 1% = "the 5x
+  line flags organic posts too often", and the skill must say so for that platform. Fewer than 100 organic clear posts
+  with a follower count = "unclear: too few".
+- The share of paid posts at 5x or more is the share of recorded boosts that the flag would catch. It is a guide to
+  boosts with no record only if those look like recorded boosts (not tested).
+- The 5x line does not change on this result. A new line would need a new test on other posts.
+
+Seen before this rule: the watch-time check's TikTok figures (379 organic clear posts with a watch time: none at 5x or
+more, largest 3.51x; false alarms median 54x) and the 2 TikTok posts on the skill's test campaign (118x, 43x).
+Instagram views per follower in this set: not looked at.
