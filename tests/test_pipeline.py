@@ -388,7 +388,37 @@ def test_watch_time_rule():
     assert reading(flat)["result"] == "unclear: watch share does not split paid from organic"
 
 
+def test_skill_sql():
+    """The vn-boosted-post-check skill: same evidence tiers and cut-offs as sql/05, and the fill script works."""
+    import re, subprocess, sys
+    root = __import__("pathlib").Path(__file__).resolve().parent.parent
+    skill = root / "skills" / "vn-boosted-post-check"
+    tiers = lambda t: re.findall(r"(?:THEN|ELSE) '([A-Z_]+)'", t[t.index("WHEN tg.spend > 0"):])[:6]
+    s05, chk = (root / "sql" / "05_boost_flags.sql").read_text(), (skill / "references" / "spine_with_check.sql").read_text()
+    assert tiers(s05) == tiers(chk) == ["CONFIRMED_PAID_TAG", "CONFIRMED_AD_LINK", "MEASURED_OPTIN_GAP",
+                                         "MEASURED_SOCAPI_GAP", "LOGGED_PAID_DATE_ONLY", "NO_PAID_EVIDENCE"], tiers(chk)
+    for cut in ["optin_ratio < 0.80", "> 0.25 * NULLIF(", ">= 7 AND", "- 1 >= 0.05"]:
+        assert cut in s05 and cut in chk, cut
+    run = lambda *a: subprocess.run([sys.executable, "-I", str(skill / "scripts" / "fill_sql.py"), "--keys", "1,2",
+                                     "--tz", "America/New_York", "--start", "2026-01-01", "--end", "2026-03-31",
+                                     "--as-of", "2026-04-15", *a], capture_output=True, text=True)
+    on, off = run(), run("--check", "off")
+    assert on.returncode == 0 and "{{" not in on.stdout and "IN (1, 2)" in on.stdout, on.stderr
+    diff = [x for x in zip(on.stdout.splitlines(), off.stdout.splitlines()) if x[0] != x[1]]
+    assert len(diff) == 2 and all("chk_paid" in a and "WHEN FALSE" in b for a, b in diff), diff
+    t = run("--mode", "T", "--table", "DB.SCH.PAID_CLASSIFICATION__POST", "--output", "benchmark")
+    assert t.returncode == 0 and "PAID_MEDIA_UNIFIED" not in t.stdout and "DB.SCH.PAID_CLASSIFICATION__POST" in t.stdout
+    assert "COALESCE(paid_check_action, 'KEEP') = 'KEEP'" in t.stdout and "BOOST_START_DETECTED" not in t.stdout
+    assert run("--mode", "T").returncode != 0 and run("--keys", "1;DROP").returncode != 0
+    # Reach flag: step-4 posts at 5x followers or more; never NULL, listed by reach_flags, kept out of the benchmark.
+    assert "latest_views >= 5 * NULLIF(followers_check, 0), FALSE) AS reach_flag" in chk
+    flags, bench = run("--output", "reach_flags"), run("--output", "benchmark")
+    assert flags.returncode == 0 and flags.stdout.rstrip().endswith("WHERE reach_flag ORDER BY latest_views DESC"), flags.stdout[-200:]
+    assert bench.returncode == 0 and "AND NOT reach_flag" in bench.stdout
+
+
 if __name__ == "__main__":
+    test_skill_sql()
     test_watch_time_rule()
     test_merge_into_test_tables()
     test_snowflake_proc_gate()

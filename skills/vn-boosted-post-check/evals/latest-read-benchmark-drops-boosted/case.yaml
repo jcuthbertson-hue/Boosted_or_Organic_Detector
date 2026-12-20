@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: latest-read-benchmark-drops-boosted
+expected_outcome: |
+  The benchmark pool is the posts that stay in "No identified paid evidence" after the boosted-post check,
+  without the posts that have the reach flag (views at 5 times followers or more): 82 posts, 78 with views,
+  median 1,529.5 views. (12.1 without the check gives 88 posts and a median of 1,613; the check without the
+  reach flag gives 80 posts with views and a median of 1,558.5.) The footnote states the post count, the
+  as-of date, the read basis, that 4 boosted posts were removed by the boosted-post check and that 2
+  reach-flagged posts were left out.

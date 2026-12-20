@@ -37,6 +37,13 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
    inside Snowflake as a stored procedure and a daily task, owned by the BI role: no service user, no outside scheduler.
    On the same files that path gives the same table (0 cells differ, `results/snowflake_proc_check.json`), and it writes
    only when the checks pass. A person runs `sql/17_snowflake_daily_task.sql` step by step: `docs/DEPLOY.md`.
+6. **Usable in a standard data pull today, without the table.** `skills/vn-boosted-post-check/` is a skill for the
+   standard BIRA data pull. Before an organic figure goes out, it finds Instagram and TikTok posts with paid evidence
+   but no BIRA paid date, and gives them a read from before the boost or the day-one read. Among posts with no BIRA
+   paid date (published 2026-09-25 to 2026-12-18), posts with paid evidence held 27% (Instagram) and 45% (TikTok) of
+   the latest public views. It reads the evidence directly today (no model) and switches to the daily table when that
+   is live. Because some boosts have no record, it also flags posts with views at 5 times followers or more for an
+   analyst. With the check off it gives the same result as the standard pull (tested 2026-12-20).
 
 Model in use: **v2.3** (`docs/MODEL_CARD.md`), chosen over v2.2 by the rule written before the test. The two are
 practically the same model. It is built with scikit-learn 1.9.1, the newest Snowflake offers: same call as the evaluated
@@ -330,6 +337,7 @@ python3 -m pipeline.summarize_run outputs/paid_classification_<date>.csv --scope
 | `reconcile/` | Subtraction test, TikTok check, organic curve, production organic estimate, coverage from the daily table |
 | `detector/` | Features, train / test protocol, full evaluation, scoring |
 | `pipeline/`, `tests/` | Daily run, run summary and offline tests (`.github/workflows/tests.yml` runs them on every push); `pipeline/snowflake_proc.py` = the same run as a Snowflake procedure, `package_proc.py` builds its code file, `proc_check.py` checks it against the offline run, `bundle_check.py` checks the exact upload files |
+| `skills/vn-boosted-post-check/` | Skill for the standard BIRA data pull: spine SQL with the paid check (evidence query now, daily table later), placeholder fill script, test cases |
 | `detector/build_compare.py` | Compares two builds of a model on the same posts (used for the Snowflake build) |
 | `reports/` | HTML report builder and output |
 | `llm/` | LLM prompt, scorer, local-model harness |
