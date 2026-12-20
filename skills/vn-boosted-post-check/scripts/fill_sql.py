@@ -11,7 +11,8 @@ Outputs:
   posts          block B: one row per post, with paid_check, paid_check_start, paid_check_action, latest_views
   check_summary  what the check moved: platform x paid_check x read_basis, posts, latest and selected views,
                  and the reach flags (posts, latest views, day-one views)
-  reach_flags    one row per flagged post: still "No identified paid evidence", latest views >= 5x followers
+  reach_flags    one row per flagged TikTok post: still "No identified paid evidence", latest views >= 5x followers;
+                 with its ER and the median ER of the same account's other unflagged posts with no paid evidence
   benchmark      block C rollup of the organic benchmark pool only (boosted and reach-flagged posts removed;
                  Mode T: KEEP only)
 --check off gives the 12.1 result (use it for the reproduction test); --check on is the default.
@@ -27,9 +28,20 @@ OUTPUTS = {
                       "COUNT_IF(reach_flag) AS reach_flag_posts, SUM(IFF(reach_flag, latest_views, 0)) AS reach_flag_latest_views, "
                       "SUM(IFF(reach_flag, dayone_views, 0)) AS reach_flag_dayone_views\n"
                       "FROM calc GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4"),
-    "reach_flags": ("SELECT POST_PLATFORM, POST_URL, CHANNEL_HANDLE, pub_date, latest_views, followers_check AS followers, "
-                    "ROUND(latest_views / NULLIF(followers_check, 0), 1) AS views_per_follower, dayone_views, sel_eng\n"
-                    "FROM calc WHERE reach_flag ORDER BY latest_views DESC"),
+    # Second signal for an analyst (no cut-off): paid views get few engagements, so compare the flagged post's ER with
+    # the median ER of the same account's other posts in the pull that have no paid evidence and no flag.
+    "reach_flags": (", acct AS (\n"
+                    "  SELECT POST_PLATFORM AS acct_platform, CHANNEL_HANDLE AS acct_handle, COUNT(*) AS account_posts,\n"
+                    "    MEDIAN(sel_eng / sel_views) AS account_er\n"
+                    "  FROM calc WHERE read_group = 'No identified paid evidence' AND NOT reach_flag AND sel_views > 0 AND sel_eng IS NOT NULL\n"
+                    "  GROUP BY 1, 2\n"
+                    ")\n"
+                    "SELECT POST_PLATFORM, POST_URL, CHANNEL_HANDLE, pub_date, latest_views, followers_check AS followers, "
+                    "ROUND(latest_views / NULLIF(followers_check, 0), 1) AS views_per_follower, dayone_views, sel_eng,\n"
+                    "  ROUND(100 * sel_eng / NULLIF(sel_views, 0), 2) AS er_pct, ROUND(100 * a.account_er, 2) AS account_median_er_pct, "
+                    "a.account_posts\n"
+                    "FROM calc LEFT JOIN acct a ON a.acct_platform = calc.POST_PLATFORM AND a.acct_handle = calc.CHANNEL_HANDLE\n"
+                    "WHERE reach_flag ORDER BY latest_views DESC"),
 }
 
 

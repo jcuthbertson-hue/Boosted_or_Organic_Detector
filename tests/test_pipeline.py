@@ -415,6 +415,7 @@ def test_skill_sql():
     assert "AND POST_PLATFORM = 'Tiktok'\n      AND latest_views >= 5" in chk  # TikTok only: results/reach_flag_check_2026-12-20.json
     flags, bench = run("--output", "reach_flags"), run("--output", "benchmark")
     assert flags.returncode == 0 and flags.stdout.rstrip().endswith("WHERE reach_flag ORDER BY latest_views DESC"), flags.stdout[-200:]
+    assert "account_median_er_pct" in flags.stdout and "NOT reach_flag AND sel_views > 0" in flags.stdout
     assert bench.returncode == 0 and "AND NOT reach_flag" in bench.stdout
 
 

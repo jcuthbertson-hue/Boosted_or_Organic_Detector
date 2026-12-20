@@ -1,0 +1,84 @@
+{
+ "check": "engagement per view as a second signal (descriptive)",
+ "date": "2026-12-20",
+ "set": "fresh-2 (published 2026-09-25 or later), labels at day 30, all clients",
+ "basis": "ER = (likes + comments + shares at day 30) / views at day 30",
+ "looked_at": "after the reach-flag check; no rule was written before, so no cut-off is set from this",
+ "platforms": {
+  "Tiktok": {
+   "posts": {
+    "paid_record": 234,
+    "no_paid_record": 964
+   },
+   "median_er_pct": {
+    "paid_record": 0.15,
+    "no_paid_record": 4.55
+   },
+   "er_quartiles_pct": {
+    "paid_record": [
+     0.044,
+     0.153,
+     1.471
+    ],
+    "no_paid_record": [
+     2.74,
+     4.55,
+     6.49
+    ]
+   },
+   "no_paid_record_vs_own_creator": {
+    "posts_with_a_creator_base": 140,
+    "below_0.25x_creator_median": {
+     "posts": 12,
+     "share": 0.0857
+    },
+    "below_0.1x_creator_median": {
+     "posts": 9,
+     "share": 0.0643
+    },
+    "below_0.03x_creator_median": {
+     "posts": 8,
+     "share": 0.0571
+    }
+   }
+  },
+  "Instagram": {
+   "posts": {
+    "paid_record": 392,
+    "no_paid_record": 1023
+   },
+   "median_er_pct": {
+    "paid_record": 0.26,
+    "no_paid_record": 2.2
+   },
+   "er_quartiles_pct": {
+    "paid_record": [
+     0.078,
+     0.258,
+     0.764
+    ],
+    "no_paid_record": [
+     1.37,
+     2.2,
+     3.62
+    ]
+   },
+   "no_paid_record_vs_own_creator": {
+    "posts_with_a_creator_base": 207,
+    "below_0.25x_creator_median": {
+     "posts": 2,
+     "share": 0.0097
+    },
+    "below_0.1x_creator_median": {
+     "posts": 1,
+     "share": 0.0048
+    },
+    "below_0.03x_creator_median": {
+     "posts": 0,
+     "share": 0.0
+    }
+   }
+  }
+ },
+ "note": "posts with no paid record include boosts with no record, so their low-ER share is likely an upper bound for organic posts. A low ER supports a boost; it does not prove one."
+}

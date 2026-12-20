@@ -312,3 +312,15 @@ Instagram views per follower in this set: not looked at.
   viral organic posts and drop them from benchmarks. The 5x line did not change.
 - Limit: the model also uses views and followers, so the TikTok agreement is not independent proof. The TikTok caveat
   stays UNVERIFIED until the paid team's blind check.
+
+### Engagement per view as a second signal (2026-12-20, descriptive, no rule)
+
+Looked at after the reach-flag result, because the skill's test campaign showed 2 reach-flagged TikTok posts with an
+ER about 50 times below their account's usual ER. No rule was written before, so no cut-off is set from this
+(`results/engagement_signal_check_2026-12-20.json`; fresh-2, labels at day 30, all clients).
+- Recorded boosts get far fewer engagements per view: median ER 0.15% (TikTok, 234 posts) and 0.26% (Instagram, 392),
+  against 4.55% (964) and 2.2% (1,023) for posts with no paid record.
+- Against the creator's own usual ER: 8 of 140 TikTok posts with no paid record (5.7%) are 30 times or more below it;
+  Instagram 0 of 207. Some of those 8 can be boosts with no record.
+- Use in the skill: the reach-flag list shows each flagged post's ER beside its account's median ER, for an analyst.
+  Supporting evidence only; the TikTok caveat stays UNVERIFIED until the paid team's blind check.

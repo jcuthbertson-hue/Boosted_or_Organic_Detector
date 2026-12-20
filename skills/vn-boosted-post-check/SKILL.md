@@ -108,6 +108,7 @@ The check cannot see a boost that has no ad record and no measured gap. On TikTo
 - The flag does not move the post. The post keeps the latest read, and the rollup does not change.
 - Do not use a flagged post in a "typical" figure or a benchmark. `--output benchmark` leaves them out.
 - Tag each figure that includes a flagged post NEEDS-ANALYST. Give the post's day-one views (`dayone_views`) beside its latest views, so the reader sees the size of the doubt.
+- Look at the second signal in the `reach_flags` output: `er_pct` (the post's engagements ÷ views) beside `account_median_er_pct` (the median for the same account's other posts in the pull with no paid evidence and no flag; `account_posts` gives the count). Paid views get few engagements. Across all clients, recorded TikTok boosts had a median ER of 0.15%, and posts with no paid record had 4.55% (detector repo, `results/engagement_signal_check_2026-12-20.json`). An ER far below the account's usual ER supports a boost. It is not proof: 8 of 140 TikTok posts with no paid record (5.7%) were 30 times or more below their creator's usual ER. There is no cut-off. Write both numbers in the QA tab.
 - Ask the paid team if the post was boosted. If they say yes, put it on the partner list (step 3) and run again.
 - Write one line in the QA tab: "Reach flag: N posts at 5× followers or more, X latest views (Y day-one views)."
 
@@ -159,7 +160,7 @@ Reproduction case of vn-bira-standard-data-pull section 13, without the partner 
 
 The check moved 4 Instagram posts, all MEASURED_SOCAPI_GAP: 276,685 latest views became 13,578 day-one views. UNVERIFIED: whether these 4 posts are on the partner's list of 7. The list was not available for this test.
 
-The reach flag found 2 TikTok posts from the brand's own account: 496,200 and 180,400 latest views on 4,212 followers (118× and 43×). Their day-one reads are 24 and 3 views. Together they are 59% of the 1,147,786 views left in "No identified paid evidence". Mode E did not find them: there is no tag or ad link. The latest-read benchmark changes from 80 posts with views, median 1,558.5, to 78 posts, median 1,529.5. UNVERIFIED: whether the paid team boosted these 2 posts.
+The reach flag found 2 TikTok posts from the brand's own account: 496,200 and 180,400 latest views on 4,212 followers (118× and 43×). Their day-one reads are 24 and 3 views. Their ER is 0.04% and 0.02%; the account's 31 other posts with no paid evidence have a median of 1.76% (BIRA, latest read as of 2026-09-22). SocialAI (TikTok's own data, read 2026-12-20) agrees: 0.03% and 0.02%, against 0.05% for the one post on this account with a BIRA paid date. Together they are 59% of the 1,147,786 views left in "No identified paid evidence". Mode E did not find them: there is no tag or ad link. The latest-read benchmark changes from 80 posts with views, median 1,558.5, to 78 posts, median 1,529.5. UNVERIFIED: whether the paid team boosted these 2 posts.
 
 Table mode was tested with a stand-in table (TikTok posts flagged by the model only). All 55 step-4 TikTok posts moved to the day-one read (4 have no day-one read, so they show as an early measurement gap). None used a start date. It was not tested on the real table, because the table is not live.
 
