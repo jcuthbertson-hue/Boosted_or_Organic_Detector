@@ -300,3 +300,15 @@ on both platforms, and says how many known boosts it would catch.
 Seen before this rule: the watch-time check's TikTok figures (379 organic clear posts with a watch time: none at 5x or
 more, largest 3.51x; false alarms median 54x) and the 2 TikTok posts on the skill's test campaign (118x, 43x).
 Instagram views per follower in this set: not looked at.
+
+**Result (2026-12-20)** (`results/reach_flag_check_2026-12-20.json`):
+- TikTok: **the 5x line holds.** 0 of 531 organic clear posts at 5x or more (largest 3.51x). Paid: 81 of 175 (46%).
+  False alarms: 39 of 63 (62%). With no model (the skill's evidence mode), the flag marks 39 TikTok posts with no paid
+  evidence; the model calls all 39 paid.
+- Instagram: **the 5x line flags organic posts too often.** 13 of 702 organic clear posts at 5x or more (1.9%; the
+  limit was 1%). Paid: 124 of 312 (40%). False alarms: 1 of 12. With no model, the flag marks 14 posts with no paid
+  evidence; the model calls 13 of them organic.
+- Decision after the result (not part of the rule): the skill flags TikTok posts only. On Instagram it would mostly mark
+  viral organic posts and drop them from benchmarks. The 5x line did not change.
+- Limit: the model also uses views and followers, so the TikTok agreement is not independent proof. The TikTok caveat
+  stays UNVERIFIED until the paid team's blind check.

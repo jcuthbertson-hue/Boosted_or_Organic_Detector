@@ -163,8 +163,8 @@ calc AS (
          WHEN read_basis IN ('Day-one estimate','Day-one proxy','Day-one proxy (check)') THEN 'Day-one proxy (may include paid)'  -- [check] adds 'Day-one proxy (check)'
          WHEN read_basis = 'Observed pre-boost (check)' THEN 'Observed pre-boost'  -- [check]
          ELSE read_basis END AS read_group,
-    COALESCE(read_basis = 'No identified paid evidence' AND POST_PLATFORM IN ('Instagram', 'Tiktok')
-      AND latest_views >= 5 * NULLIF(followers_check, 0), FALSE) AS reach_flag  -- [check] a flag for an analyst, not a move
+    COALESCE(read_basis = 'No identified paid evidence' AND POST_PLATFORM = 'Tiktok'
+      AND latest_views >= 5 * NULLIF(followers_check, 0), FALSE) AS reach_flag  -- [check] TikTok only; a flag for an analyst, not a move
   FROM spine
 )
 -- Block B: SELECT * FROM calc ORDER BY pub_date, POST_URL

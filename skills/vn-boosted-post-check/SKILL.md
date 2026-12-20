@@ -1,6 +1,6 @@
 ---
 name: vn-boosted-post-check
-description: Find boosted Instagram and TikTok posts that have no BIRA paid date, before any organic figure goes out. Use this skill inside vn-bira-standard-data-pull (checklist step 5, read basis) every time a pull gives organic views, organic ER, an organic benchmark, a "typical post" or a creator or post ranking from in-feed Instagram or TikTok posts, even when nobody mentions paid or boosted posts. Also use it when someone asks if a post was boosted, whitelisted, run as a Spark Ad or dark post, why views are far above followers, or how much of a campaign's organic views can be paid. It adds a paid check to the 12.1 spine SQL, moves boosted posts off the latest read, flags posts with views at 5 times followers or more, and adds QA rows that show what moved.
+description: Find boosted Instagram and TikTok posts that have no BIRA paid date, before any organic figure goes out. Use this skill inside vn-bira-standard-data-pull (checklist step 5, read basis) every time a pull gives organic views, organic ER, an organic benchmark, a "typical post" or a creator or post ranking from in-feed Instagram or TikTok posts, even when nobody mentions paid or boosted posts. Also use it when someone asks if a post was boosted, whitelisted, run as a Spark Ad or dark post, why views are far above followers, or how much of a campaign's organic views can be paid. It adds a paid check to the 12.1 spine SQL, moves boosted posts off the latest read, flags TikTok posts with views at 5 times followers or more, and adds QA rows that show what moved.
 ---
 
 # VN boosted-post check
@@ -18,7 +18,7 @@ Detector run of 2026-12-19, all clients, in-feed posts published 2026-09-25 to 2
 | Their share of the latest public views of the group | 27.1% | 45.3% |
 | Model flags in addition (table mode only) | 186 (3.5%), 23.2% of views | 205 (5.9%), 46.9% of views |
 
-So: without this check, the step-4 "organic" total can include large paid totals. The check finds these posts and gives each one a read from before the boost, or the day-one read. It also flags step-4 posts with views at 5 times their followers or more (the reach flag) for an analyst, because some boosts have no record.
+So: without this check, the step-4 "organic" total can include large paid totals. The check finds these posts and gives each one a read from before the boost, or the day-one read. It also flags step-4 TikTok posts with views at 5 times their followers or more (the reach flag) for an analyst, because some boosts have no record.
 
 ## When to use it
 
@@ -103,7 +103,7 @@ The `paid_check` column tells why a post moved. Strongest first:
 
 ## Step 4. Look at the reach flags
 
-The check cannot see a boost that has no ad record and no measured gap. On TikTok, Mode E finds only tags and ad links. So the SQL also sets `reach_flag` on a step-4 Instagram or TikTok post when its latest views are 5 times its followers or more. Followers is the larger of the owner's and the combined latest follower count.
+The check cannot see a boost that has no ad record and no measured gap. On TikTok, Mode E finds only tags and ad links. So the SQL also sets `reach_flag` on a step-4 TikTok post when its latest views are 5 times its followers or more. Followers is the larger of the owner's and the combined latest follower count.
 
 - The flag does not move the post. The post keeps the latest read, and the rollup does not change.
 - Do not use a flagged post in a "typical" figure or a benchmark. `--output benchmark` leaves them out.
@@ -111,7 +111,17 @@ The check cannot see a boost that has no ad record and no measured gap. On TikTo
 - Ask the paid team if the post was boosted. If they say yes, put it on the partner list (step 3) and run again.
 - Write one line in the QA tab: "Reach flag: N posts at 5× followers or more, X latest views (Y day-one views)."
 
-Why 5×: in the detector's watch-time check (all clients, TikTok, day 30), 379 posts had no paid record and no model flag. Their views per follower had a median of 0.04 and a maximum of 3.51. None was at 5× or more. The posts that the model flagged with no paid record had a median of 54.5× (detector repo, `results/watch_time_check_2026-12-19.json`). Two cautions. The 5× line was set after that look at the data. Instagram has no such test. A viral organic post can pass 5×, so the flag goes to an analyst. It does not move the post.
+Why 5×, and why TikTok only. Detector repo, `results/reach_flag_check_2026-12-20.json`: all clients, posts published from 2026-09-25, views and followers at day 30. The rule was written before the numbers.
+
+| | TikTok | Instagram |
+|---|---|---|
+| Posts with no paid record and no model flag, at 5× followers or more | 0 of 531 | 13 of 702 (1.9%) |
+| Recorded boosts at 5× or more (what the flag can catch) | 81 of 175 (46%) | 124 of 312 (40%) |
+| Posts with no paid record that the flag marks: the model also calls them paid | 39 of 39 | 1 of 14 |
+
+On TikTok the line holds: no likely-organic post passed it. On Instagram it fails the rule (more than 1% of likely-organic posts pass it), and 13 of the 14 posts it marks look organic to the model. So the SQL does not flag Instagram posts. For Instagram, keep the section 3 rule of vn-bira-standard-data-pull: views above followers is a flag, not proof.
+
+Cautions. The 5× line came from TikTok data, after the watch-time check. It did not change after this test. The model also uses views and followers, so the TikTok agreement is not independent proof. A viral organic TikTok post can still pass 5×, so the flag goes to an analyst. It does not move the post.
 
 ## Step 5. Label and write
 
@@ -155,7 +165,7 @@ Table mode was tested with a stand-in table (TikTok posts flagged by the model o
 
 ## Limits: the caveat that can change a decision
 
-- **Mode E has no model.** A boost with no tag, no linked ad and no measured signal stays in step 4. On TikTok, Mode E finds only tags and ad links. "No paid record found" is not "organic". The reach flag catches only the large ones (5× followers or more). A small boost stays hidden.
+- **Mode E has no model.** A boost with no tag, no linked ad and no measured signal stays in step 4. On TikTok, Mode E finds only tags and ad links. "No paid record found" is not "organic". The reach flag covers TikTok only and catches only the large boosts (5× followers or more: 46% of recorded TikTok boosts). A small boost stays hidden.
 - **Paid records arrive late.** Tags and ad data can come days or weeks after the boost. Run the check again before a final report.
 - **TikTok model flags (Mode T) are less certain.** On new posts (clean test, day 30, labels of 2026-12-19), 71% of TikTok paid calls were right (Instagram 96%). Watch time suggests that most of the wrong-looking calls are boosts with no record: 36 of the 40 that have a watch time watch like paid posts. That is evidence, not proof (UNVERIFIED until the paid team's blind check). A wrong flag gives a post the day-one read: a low number, not a promise nobody can keep.
 - **The SocAPI gap is today's value.** That table keeps no history. On a frozen report it can flag a boost that started after the as-of date. The post then gets the day-one read.

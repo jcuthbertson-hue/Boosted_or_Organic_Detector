@@ -412,6 +412,7 @@ def test_skill_sql():
     assert run("--mode", "T").returncode != 0 and run("--keys", "1;DROP").returncode != 0
     # Reach flag: step-4 posts at 5x followers or more; never NULL, listed by reach_flags, kept out of the benchmark.
     assert "latest_views >= 5 * NULLIF(followers_check, 0), FALSE) AS reach_flag" in chk
+    assert "AND POST_PLATFORM = 'Tiktok'\n      AND latest_views >= 5" in chk  # TikTok only: results/reach_flag_check_2026-12-20.json
     flags, bench = run("--output", "reach_flags"), run("--output", "benchmark")
     assert flags.returncode == 0 and flags.stdout.rstrip().endswith("WHERE reach_flag ORDER BY latest_views DESC"), flags.stdout[-200:]
     assert bench.returncode == 0 and "AND NOT reach_flag" in bench.stdout

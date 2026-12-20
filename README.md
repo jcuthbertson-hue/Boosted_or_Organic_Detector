@@ -42,8 +42,8 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
    but no BIRA paid date, and gives them a read from before the boost or the day-one read. Among posts with no BIRA
    paid date (published 2026-09-25 to 2026-12-18), posts with paid evidence held 27% (Instagram) and 45% (TikTok) of
    the latest public views. It reads the evidence directly today (no model) and switches to the daily table when that
-   is live. Because some boosts have no record, it also flags posts with views at 5 times followers or more for an
-   analyst. With the check off it gives the same result as the standard pull (tested 2026-12-20).
+   is live. Because some boosts have no record, it also flags TikTok posts with views at 5 times followers or more
+   for an analyst (`results/reach_flag_check_2026-12-20.json`). With the check off it gives the same result as the standard pull (tested 2026-12-20).
 
 Model in use: **v2.3** (`docs/MODEL_CARD.md`), chosen over v2.2 by the rule written before the test. The two are
 practically the same model. It is built with scikit-learn 1.9.1, the newest Snowflake offers: same call as the evaluated

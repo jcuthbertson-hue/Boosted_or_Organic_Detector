@@ -1,0 +1,103 @@
+{
+ "check": "reach-flag check (views at 5x followers or more)",
+ "date": "2026-12-20",
+ "version": "v2.3",
+ "horizon_days": 30,
+ "set": "fresh-2 wider check (published 2026-09-25 or later), all clients",
+ "rule": "docs/IMPROVEMENT_PLAN.md, 'Reach-flag check' (written before the numbers)",
+ "basis": "views at day 30 / followers at day 30; posts with no follower count left out",
+ "line": 5.0,
+ "platforms": {
+  "Instagram": {
+   "posts_with_followers": {
+    "paid": 312,
+    "organic_clear": 702,
+    "false_alarms": 12
+   },
+   "posts_without_followers": {
+    "paid": 0,
+    "organic_clear": 0,
+    "false_alarms": 0
+   },
+   "at_5x_or_more": {
+    "paid": 124,
+    "organic_clear": 13,
+    "false_alarms": 1
+   },
+   "share_at_5x_or_more": {
+    "paid": 0.3974,
+    "organic_clear": 0.0185,
+    "false_alarms": 0.0833
+   },
+   "views_per_follower": {
+    "paid": {
+     "median": 3.15,
+     "p99": 384.29,
+     "max": 1446.02
+    },
+    "organic_clear": {
+     "median": 0.12,
+     "p99": 10.42,
+     "max": 54.75
+    },
+    "false_alarms": {
+     "median": 0.13,
+     "p99": 10.99,
+     "max": 12.31
+    }
+   },
+   "result": "the 5x line flags organic posts too often",
+   "no_evidence_posts_flagged": {
+    "total": 14,
+    "model_paid": 1,
+    "model_not_paid": 13
+   }
+  },
+  "Tiktok": {
+   "posts_with_followers": {
+    "paid": 175,
+    "organic_clear": 531,
+    "false_alarms": 63
+   },
+   "posts_without_followers": {
+    "paid": 0,
+    "organic_clear": 0,
+    "false_alarms": 0
+   },
+   "at_5x_or_more": {
+    "paid": 81,
+    "organic_clear": 0,
+    "false_alarms": 39
+   },
+   "share_at_5x_or_more": {
+    "paid": 0.4629,
+    "organic_clear": 0.0,
+    "false_alarms": 0.619
+   },
+   "views_per_follower": {
+    "paid": {
+     "median": 4.18,
+     "p99": 574.76,
+     "max": 13763.07
+    },
+    "organic_clear": {
+     "median": 0.04,
+     "p99": 1.23,
+     "max": 3.51
+    },
+    "false_alarms": {
+     "median": 21.83,
+     "p99": 1620.25,
+     "max": 1631.21
+    }
+   },
+   "result": "the 5x line holds",
+   "no_evidence_posts_flagged": {
+    "total": 39,
+    "model_paid": 39,
+    "model_not_paid": 0
+   }
+  }
+ },
+ "note": "the share of paid posts at 5x or more is the share of recorded boosts the flag would catch; it says nothing certain about boosts with no record. The 5x line does not change on this result."
+}
