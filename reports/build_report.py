@@ -9,7 +9,7 @@ import json
 import os
 
 OUT = "reports/boost_report.html"
-PLUGIN_LIVE = True   # False while the plugin library of the organization does not have version 1.1.0 yet
+PLUGIN_LIVE = False   # False while the plugin library of the organization does not have version 1.1.0 yet
 REPO = "https://github.com/jcuthbertson-hue/boosted_or_organic_detector/tree/claude/funny-franklin-5w06tt"
 PF = [("Instagram", "Instagram"), ("Tiktok", "TikTok")]
 FILES = dict(H="hidden_boosts_2026-12-22", S="pipeline_run_summary", R="reconciliation",
@@ -42,14 +42,14 @@ def hero(D):
     return f"""<header class="hero"><div class="lead"><p class="name">Paid vs organic</p>
 <h1>Boosted posts hide in our organic numbers</h1>
 <p>BIRA, our post database, counts a post as organic when nobody logged a paid date. We checked {total:,} of these posts. A few have paid evidence, and they hold a large part of the views.</p>
-<p class="do"><b>What to do:</b> run the boosted-post check before an organic number goes out. {"It is part of the standard BIRA data pull." if PLUGIN_LIVE else "It is ready and waits for its release."}</p>
+<p class="do"><b>What to do:</b> run the boosted-post check before an organic number goes out. {"It is part of the standard BIRA data pull." if PLUGIN_LIVE else "It is part of the new version of the standard BIRA data pull (1.1.0), which is ready to share."}</p>
 <p><b>Not proven:</b> a post with no paid evidence can still be boosted. We cannot rule it out for {round(10 * K["share_of_posts"])} of 10 such Instagram posts, or for any on TikTok.</p></div>
 <div class="fig"><p class="cap">Posts with no paid date that have paid evidence</p>{rows}
 {src("Paid evidence = an ad record, or a view count that shows paid plays. All clients, posts published Sep 25 to Dec 18, 2026, read Dec 22, 2026.")}</div></header>"""
 
 
 def state(D):
-    live = ("ok", "Works today") if PLUGIN_LIVE else ("part", "Ready, not released yet")
+    live = ("ok", "Works today") if PLUGIN_LIVE else ("part", "Tested, not in the library yet")
     items = [(*live, "Boosted-post check", "For a boosted post, it uses the views from before the boost. It also lists posts that look boosted but have no record."),
              ("ok", "Works with an ad record", "Organic estimate for a total", "For 10 or more boosted Instagram posts. It is rough when we know only a logged paid date."),
              ("part", "Tested, not live", "Model for posts with no evidence", "The BI team must start the daily table in Snowflake."),
@@ -129,8 +129,9 @@ def equation(D):
 
 
 def use(D):
-    return """<section><h2>How to use it</h2><ol class="steps">
-<li><b>Get the plugin.</b> In Claude, open the plugin library of your organization and add <b>vn-bira-standard-data-pull</b>. You need version 1.1.0 or later, and the Snowflake connector (our data warehouse) turned on.</li>
+    wait = "" if PLUGIN_LIVE else " If the library does not have it yet, ask the BI team for the plugin."
+    return f"""<section><h2>How to use it</h2><ol class="steps">
+<li><b>Get the plugin.</b> In Claude, open the plugin library of your organization and add <b>vn-bira-standard-data-pull</b>. You need version 1.1.0 or later, and the Snowflake connector (our data warehouse) turned on.{wait}</li>
 <li><b>Ask for a pull as usual.</b> <q>Pull organic views and engagement rate for [brand], [campaign], October to December.</q> The check runs by itself. If the answer has no line about the boosted-post check, update the plugin.</li>
 <li><b>Read the QA rows</b> at the end of the pull. They are the checks behind the number: how many posts were boosted, which posts only look boosted, and what is not proven. Send the posts that look boosted to the paid team before the number goes out.</li></ol></section>"""
 
