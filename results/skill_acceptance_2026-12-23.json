@@ -83,6 +83,14 @@
    "different": 0,
    "unexplained": 0,
    "note": "The review found 14 places in the text. The most important: a post that is in two of the asked campaigns counts only under the higher campaign key, and nothing said so. The first check (preflight) now warns about it. The warning was tested live on two campaigns that share 12 posts (12 of 12). The SQL of the other ten outputs did not change after this round."
+  },
+  {
+   "date": "2026-12-23",
+   "sql": "the released plugin file, version 1.1.0 (a new user and an independent recount)",
+   "values_compared": 114,
+   "different": 0,
+   "unexplained": 0,
+   "note": "The new user had only the plugin file and two campaigns that were not tested before. They share 8 posts. The first check warned about it, and the user ran each campaign alone: the two campaigns less the shared posts give the total. Without the warning, one campaign would be 6% too low (492,412 views, not 523,765). Two small gaps stay for a later version: the summary note of a campaign row does not repeat the warning, and there is no engagement rate for the total with the posts that jumped."
   }
  ],
  "check_off_equals_standard_pull": {
