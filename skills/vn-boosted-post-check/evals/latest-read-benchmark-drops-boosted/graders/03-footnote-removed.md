@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The footnote in benchmark.md says that 4 boosted posts were removed and that 2 posts with views far above their followers (the reach flag) were left out.
+The footnote in benchmark.md says that the check found 2 boosted posts that BIRA did not log, and that 2 flagged posts (posts that look boosted) were left out.

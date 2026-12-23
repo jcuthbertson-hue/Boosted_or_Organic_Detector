@@ -324,3 +324,368 @@ ER about 50 times below their account's usual ER. No rule was written before, so
   Instagram 0 of 207. Some of those 8 can be boosts with no record.
 - Use in the skill: the reach-flag list shows each flagged post's ER beside its account's median ER, for an analyst.
   Supporting evidence only; the TikTok caveat stays UNVERIFIED until the paid team's blind check.
+
+### Best organic estimate in the skill (rule written 2026-12-22, before the numbers)
+
+Problem. For a boosted post, the skill gives the last read before the boost, or the day-one read. That is a floor: organic
+views keep growing after the read. The skill does not show how far below the true organic count the floor is.
+
+Truth. Instagram posts with an ad tag or a linked ad with spend, and an opt-in (creator account) count that still updates.
+The opt-in count is organic only. TikTok has no such count, so TikTok stays UNVERIFIED.
+
+Test posts. Published 2026-09-25 or later (none was in the 117-post test of 2026-10-08), last read at age 14 days or more.
+
+Compared on the same posts, error = |estimate - truth| / truth:
+- A, the read the skill uses now: newest read before the first spend day.
+- B, that read x normal organic growth to the age of the last read (`reconcile/organic_curve_ig.csv`), capped at public views.
+- C, for posts with no read before the first spend day: the day-one read, alone and x the same growth.
+
+Rule. Add B to the skill as an extra column only if its typical (median) error is 15% or less, 70% or more of posts are
+within 25%, and it beats A. Add C with growth only if its typical error is 25% or less. If not, the post gets no estimate.
+The standard read, the rollup and the totals of the skill do not change in any case.
+
+**Result (2026-12-22; BIRA copy of 14:05 ET that day): the rule fails for single posts.** 68 new posts with a read before
+the boost: B has a typical error of 21.7% and 55.9% of posts within 25% (goal: 15% and 70%). A is worse: 29.8% and 33.8%.
+C with growth, on the 16 new posts with a day-one read only: 35.7%. So the skill gets no estimate for one post.
+
+Why the 2026-10-08 test was better (11.5%): the error depends on the age of the last read before the boost, and new posts
+are boosted sooner. Truth here = the opt-in count at its last change, 14 days or more after publish and after the first ad day.
+
+| Last read before the boost | Earlier posts (Sep 2025 to Sep 24, 2026): posts, typical error | New posts (Sep 25, 2026 or later): posts, typical error |
+|---|---|---|
+| Day 0-1 | 10, 30.5% | 17, 50.4% |
+| Day 2-6 | 45, 17.9% | 47, 15.6% |
+| Day 7-13 | 23, 7.3% | 6, 9.8% |
+| Day 14 or later | 60, 2.7% | 1, 14.9% |
+| All | 138, 7.1% | 71, 19.6% |
+
+### Organic estimate for a total (rule written 2026-12-22, after the table above, before any group number)
+
+Seen already: summed over all 68 new posts, A gives 52% of the true organic views and B gives 102%. That is one total, so it
+is not a test. Test: 2,000 random groups of 10 new posts (published 2026-09-25 or later, boosted, opt-in truth, last read at
+day 14 or later). Each post gets B if it has a read before the boost, else C with growth, as the skill would do.
+
+Rule. Give the skill an estimate for a **total** (never for one post) only if 80% or more of the groups are within 25% of the
+truth and the typical group error is 15% or less. The label is "estimated", with this error beside it. TikTok totals get the
+same method and the label UNVERIFIED, because no TikTok truth exists.
+
+**Result (2026-12-22): the rule passes, by a small margin.** 85 new boosted posts (71 with a read before the boost; the others
+start from the day-one read), 2,000 random groups:
+
+| Method | Groups of 10: typical error, within 25% | Groups of 25 |
+|---|---|---|
+| Estimate (read x normal organic growth) | 12.0%, 82.0% | 6.8%, 96.8% |
+| Read alone (what the skill reports now) | 40.6%, 6.6% | 44.1%, 0.1% |
+
+Over all 85 posts, the estimate is 104% of the true organic views and the read alone is 52%. The middle 80% of the groups of
+10 are between -17% and +30%. Saved in `results/organic_estimate_check_2026-12-22.json`. The skill gives this total as a
+second number, with the label "estimated". The standard read stays the reported number.
+
+**Second look (2026-12-22, after the rule).** Two more analysts rebuilt the test from the base tables and got the same result:
+82% to 84% of groups of 10 within 25%. What they added:
+- 55 of the 85 posts are from one campaign. Without it (30 posts), 84% of groups of 10 are still within 25%.
+- Real campaigns with 10 or more test posts: +7%, -17%, -17%, -3%, and -54% for one very small campaign.
+- If all posts start from a day 0 or day 1 read, 71% of groups of 10 are within 25%. If they start from day 2 or later, 99%.
+- Removing any one post keeps the result between 81% and 89%.
+- The direction of the error is not fixed: new posts run a little high, older campaigns run low.
+Limits: the groups share one pool of 85 posts, so they are not independent, and some posts were probably in the 117-post test.
+
+### Read rules in the skill (checked 2026-12-22)
+
+1. **A BIRA pre-boost read dated after the first ad spend day is not a pre-boost read.** 93 posts have one (59 Instagram, 34
+   TikTok). On TikTok 21 of the 22 that can be compared are more than 3 times the last read before the ads; on Instagram 8 of
+   28 are more than 1.5 times. Reads on the same day are clean (0 of 20 above 1.5 times), so the test is "after", not "on or
+   after" (`results/preboost_read_check_2026-12-22.json`). The skill then uses the newest read before the first ad day.
+2. **A platform play count can be newer than the report date.** The skill uses it as evidence only if the post already had at
+   least half of its Instagram plays by the report date. On 764 posts and 9,855 post-dates this keeps 87% of the true calls and
+   makes a wrong call on 22% of the dates before the boost (`results/socapi_checks_2026-12-22.json`).
+3. **A paid date after the report date does not count.** On that date nobody knew about the boost. In a test report for all
+   clients (posts of 2026-09-01 to 2026-11-10, report date 2026-11-15) 16 posts with 11.1 million views stayed "pre-boost" only
+   because of a later paid date. The skill now gives them the latest read by the report date.
+4. **A pre-boost read at 5 times the followers or more gets the reach flag (TikTok).** The paid date can be too late, and the
+   read can then hold paid views. 3 of 264 TikTok posts have one, with 11.3 of the 15.3 million pre-boost views
+   (`results/preboost_read_check_2026-12-22.json`). It is a flag for an analyst. The 5x line was tested on posts with no paid
+   record, not on these reads.
+
+### Low-engagement flag (rule written 2026-12-22, before the numbers)
+
+Why: in one real pull, posts with no paid record and almost no engagement held most of the "organic" views. The reach flag
+covers TikTok only, and an Instagram boost with no record passes with no warning. Paid views get few engagements
+(`results/engagement_signal_check_2026-12-20.json`), so a very low engagement rate (ER) on a post with many views is a sign.
+
+- **ER** = (likes + comments + shares + saves) / views, on the read that the pull uses. Posts with 10,000 views or more.
+- **Organic truth, Instagram:** the creator's own count is 95% or more of the public count, and there is no ad record, no
+  measured gap and no BIRA paid date. **Organic truth, TikTok:** the last read before the first ad day of a post that was
+  boosted later (1,000 views or more, because these reads are early).
+- **Boosted truth:** an ad with spend is linked to the post (tag or ad link).
+- **Choose the cut-off on older posts** (published 2025-09-01 to 2026-09-24): from 0.1%, 0.2%, 0.3%, 0.5% and 1.0%, take the
+  highest one that marks 1% or less of the organic posts, for each platform.
+- **Pass on new posts** (published 2026-09-25 or later): it marks 2% or less of the organic posts and finds 30% or more of the
+  boosted posts. If there are fewer than 100 organic posts in the new set, the result is "not enough data".
+- **Use:** a flag for an analyst, like the reach flag. It does not move a post. A platform that fails does not get the flag.
+
+**First result (2026-12-22). The Instagram column is wrong: see the second test below.**
+
+| | Instagram | TikTok |
+|---|---|---|
+| Cut-off chosen on older posts | ER under 0.1% | ER under 0.3% |
+| New organic posts that it marks | 1 of 907 | 1 of 156 |
+| New boosted posts that it finds | 54 of 154 (35%) | 159 of 251 (63%) |
+| The same without the largest client | 20 of 89 (22%) | 92 of 182 (51%) |
+
+On new posts with no paid record, it marks 86 Instagram posts that hold 20% of the views. On TikTok it adds 48 posts (69 million
+views) to the reach flag. It misses many boosts, so "no flag" is still not proof that a post is organic.
+
+### Low-engagement flag, second test, and a late-views sign (rule written 2026-12-23, before the numbers)
+
+**Why a second test.** Instagram gives **3** as the like count when the likes are hidden. Of the 14,158 Instagram posts with
+10,000 views or more (published 2025-09-01 to 2026-12-21, newest read 2026-12-23), 716 have exactly 3 likes. In
+the BIRA mart, read the same day, 735 of 14,157 have exactly 3, 167 have no count, none has 1 or 2, and one has 4 to 10. (BIRA
+stores zero likes as empty.) The first test counted these posts as "almost no engagement". That was an error, so its numbers do
+not stand.
+
+- **Hidden likes** = no like count, or exactly 3 on an Instagram post with 1,000 views or more. No engagement rate, no flag.
+- **Same rule for the rest:** same truth groups, same cut-offs, same dates, same pass lines as the first test. The organic share
+  is over organic posts with visible likes. The boosted share is over **all** boosted posts, hidden likes included.
+
+**A new sign: views that come late with almost no likes or comments.** A boost that starts after a good organic start keeps a
+normal lifetime engagement rate, so the first flag misses it.
+
+- **Late rate** = (likes + comments added after day 7) / (views added after day 7). Start = the newest read on day 0 to 7.
+- Only posts with 10,000 or more views added after day 7 and visible likes on both reads (TikTok organic truth: 1,000 or more).
+- **Choose the cut-off on older posts:** from 0.05%, 0.1%, 0.2%, 0.3%, 0.5% and 1.0%, the highest one that marks 1% or less of
+  the organic posts with visible likes and that size of late views.
+- **Pass on new posts:** the two flags together mark 2% or less of the organic posts, and the late sign adds 5 points or more
+  to the share of boosted posts found. Under 100 organic posts with late views in the older set, or under 50 in the new set:
+  "not enough data", and the platform does not get the sign.
+
+**Can the platform play count show a boost?** On new Instagram posts whose recorded ad impressions by the day of the read are
+35% or more of the Instagram plays, the play count shows a gap over 25% for 50 of 149 (34%). So a play count with no gap is not
+a measurement. From now on, "measured" means: the creator's own count (opt-in) is there, or a gap was found.
+
+**Result of the second test (2026-12-23, `results/low_engagement_flag_2026-12-23.json`).**
+
+| | Instagram | TikTok |
+|---|---|---|
+| Cut-off chosen on older posts | ER under 0.1% (marks 12 of 2,284) | ER under 0.3% (marks 3 of 596) |
+| New organic posts that it marks | 1 of 907 | 1 of 164 |
+| New boosted posts that it finds | 47 of 159 (30%) | 159 of 251 (63%) |
+| The same without the largest client | 13 of 92 (14%) | 92 of 182 (51%) |
+| Pass line (2% or less, 30% or more) | **Missed by one post** (29.6%) | Passed |
+
+- **Instagram missed the line, and we keep the flag. This is a change from the rule, made after the numbers.** Reason: the flag
+  never moves a post, it only sends it to a person, and it marks 1 of 907 organic posts. Do not say that it passed. Say that it
+  finds about 3 of 10 recorded boosts, and about 1 of 7 outside the largest client.
+- **The late-views sign failed. We do not use it.** Instagram: the lowest cut-off (0.05%) already marks 56 of 1,107 older organic
+  posts (5.1%, the line is 1%). TikTok: only 31 new organic posts have late views (the line is 50), so "not enough data".
+- **Still open:** a boost that starts after a good organic start, on a post with no ad record and no creator count. No sign that we
+  have finds it. Only a record can: the creator's own count, or the ad account.
+- **How many posts nothing can clear:** 3,618 of the 5,101 Instagram posts with no paid evidence (71%, 92% of the views) have no
+  creator count (`results/hidden_boosts_2026-12-22.json`). More creator opt-ins shrink this number. A better model does not.
+  *Changed on 2026-12-23: 3,588 of 5,173 (69%), see "Creator count that stopped" below.*
+
+### Late-jump flag (rule written 2026-12-23, before the numbers)
+
+Why: in two real pulls, large Instagram posts with no record and no flag had few views in the first week and then many. In one pull
+four such posts held 90% of the "organic" views. Their engagement rate is normal, so the low-engagement flag misses them. What we
+knew before this rule: in one client, all 44 posts with a creator count that grew 5 times or more after day 7 were boosted. That
+is one client, so it is not a test.
+
+- **Growth** = views on the read that the pull uses / views on the newest read of day 3 to 7. Posts with 10,000 views or more
+  (TikTok organic truth: 1,000 or more), a day 3 to 7 read with views, and a used read after day 7.
+- **Truth groups, dates and "largest client" split:** the same as in the second low-engagement test. Hidden likes do not matter here.
+- **Choose the cut-off on older posts:** from 3, 4, 5, 7 and 10 times, the lowest one that marks 1% or less of the organic posts.
+- **Pass on new posts:** it marks 2% or less of the organic posts, and it adds 5 points or more to the share of boosted posts that
+  the flags in use find (all boosted posts in the bottom number). Under 100 organic posts with a growth value in the older set, or
+  under 50 in the new set: "not enough data", and the platform does not get the flag.
+- **Use:** a question for the paid team, like the other flags. It does not move a post.
+
+**Result (2026-12-23, `results/late_jump_flag_2026-12-23.json`).**
+
+| | Instagram | TikTok |
+|---|---|---|
+| Older organic posts marked, at 3 / 5 / 10 times | 138 / 75 / 49 of 2,237 (6.2% / 3.4% / 2.2%) | 8 / 4 / 1 of 255 (3.1% / 1.6% / 0.4%) |
+| Cut-off chosen (1% or less) | None | 10 times |
+| New organic posts marked | - | 1 of 57 |
+| New boosted posts that it adds to the flags in use | - | 16 of 251 (6.4 points: 71% to 77%) |
+| Result | **Failed** | **Passed** |
+
+*Changed on 2026-12-23: after a correction of the organic truth, Instagram passes too. See "Creator count that stopped" below. The text here is
+the first result.*
+
+- **TikTok gets the flag. Instagram does not.** Good Instagram reels can grow late with no ads, and some of them are very large.
+- **Instagram posts that grew 5 times or more go on a "look first" list, and stay in the total.** Where the answer is known, 334 of
+  344 such new posts were boosted (97%), and 1,288 of 1,363 older ones (94%). This is not the share for posts with no record: that
+  share is not known, and it can be much lower. But the views are large: 110 new posts with no record and no flag hold 606 million
+  of the 3,028 million views (20%).
+- **Limit:** a boost in the first days shows its views in the day 3 to 7 read, so it has no late jump. TikTok has only 57 new organic
+  reads after day 7, so the false-mark rate is not exact.
+
+### One-day step (rule written 2026-12-23, before the numbers)
+
+Why: a boost inside the first week has no late jump, because the day 3 to 7 read already holds the paid views. A new user of the
+skill saw this in a real pull: the views of two Instagram posts grew more than 10 times in one day, then stayed
+flat. They held 30% of the number and were on no list. We looked at that one campaign only, so this is not a test.
+
+- **Step** = the largest (views on a read / views on the read before it), up to the read that the pull uses. The two reads are 1 or 2
+  days apart, the earlier one is from day 1 or later with 100 views or more, and the later one adds 10,000 views or more (TikTok
+  organic truth: 1,000 or more). A post with no such pair of reads has no step.
+- **Truth groups, dates, 10,000-view line and "largest client" split:** the same as in the late-jump test.
+- **Cut-offs:** 3, 5, 10, 20 and 50 times.
+- **Flag:** the lowest cut-off that marks 1% or less of the older organic posts. It passes if it marks 2% or less of the new organic
+  posts and adds 5 points or more to the boosted posts that the flags in use find.
+- **"Look first" list, if it fails as a flag:** the lowest cut-off that marks 5% or less of the older organic posts, if it adds 5
+  points or more to the boosted posts that the flags in use and the late jump (5 times) find on new posts.
+- If it fails both, we do not use it.
+
+**Result (2026-12-23, `results/sudden_jump_flag_2026-12-23.json`).** In the skill and the dashboard the name is "sudden jump".
+
+| | Instagram | TikTok |
+|---|---|---|
+| Older organic posts marked, at 5 / 10 / 20 times | 51 / 21 / 10 of 2,284 (2.2% / 0.9% / 0.4%) | 19 / 7 / 5 of 596 (3.2% / 1.2% / 0.8%) |
+| Cut-off chosen for a flag (1% or less) | 10 times | 20 times |
+| New organic posts marked | 2 of 907 (0.2%) | 0 of 164 |
+| New boosted posts that it adds to the flags in use | 10 of 159 (6.3 points: 30% to 36%) | 9 of 251 (3.6 points) |
+| Result as a flag | **Passed** | **Failed** |
+| Result for the "look first" list | Not needed | **Passed** at 5 times: adds 18 of 251 (81% to 88%) |
+
+*The Instagram numbers were corrected on 2026-12-23, with the same answer. See "Creator count that stopped" below.*
+
+- **Instagram gets the flag. TikTok posts go on the "look first" list at 5 times, and stay in the total.**
+- All Instagram flags together mark 32 of 2,284 older organic posts (1.4%) and 3 of 907 new ones. Outside the largest client they
+  find 23 of 92 recorded boosts (25%).
+- **Limit:** the idea came from one campaign of the new group, so the new group is not fully independent. Test it again on posts
+  published after 2026-12-21.
+- A post with no paid evidence whose own creator count was read does not get the Instagram flag, because that count already
+  answers the question. The test above did not use this exception.
+
+#### Stopped view counts (rule written 2026-12-23, before the numbers)
+
+Why: a new user saw that Instagram view counts stood still in our data from 2026-10-14 to 2026-10-20 while likes went up, and
+caught up on 2026-10-21 and 10-22. A week of normal growth then looks like a jump of one day.
+
+- **Stopped read** = a read with the same view count as the read before it, and more likes. It is not a new view count, so the
+  sudden jump leaves it out. The jump is then measured from the last real read, and the limit of 1 or 2 days does the rest.
+- The same truth groups, dates and cut-offs (Instagram 10 times, TikTok 5 times). No new cut-off.
+- **We use the change if** the Instagram flag then marks no more organic posts than before (older and new) and keeps at least 9 of
+  the 10 boosted posts that it adds. If it fails, we keep the rule as it is and write the dates in the skill.
+
+**Result (2026-12-23, `results/stopped_counts_2026-12-23.json`): it passes this rule, and we still do not use it.** The flag would
+mark 18 in place of 21 of 2,284 older organic posts, 1 in place of 2 of 927 new ones, and it keeps all 10 boosted posts. But the
+rule did not look at the posts that lose the mark. Of those with a known answer, 77 were boosted and 4 were organic. A jump
+after a stopped count is still a sign of a boost; only its date is not exact. So the flag stays, and the skill says: do not use
+the date of a jump on 2026-10-21 or 10-22. This choice was made after the numbers.
+
+### Creator count that stopped (rule written 2026-12-23, before the numbers)
+
+Why: a new user of the skill found an Instagram post that the skill calls proven organic, because the creator's own count is there.
+That count stopped after more than a month. After it, the public views grew about 3 times. The count proves nothing about those later
+views. The daily table already has this rule for most cases (stale opt-in is not `ORGANIC_MEASURED`); the skill did not. What we
+knew before this rule: that one post, and that 217 of 3,613 Instagram posts with such a count grew 50% or more after it stopped.
+
+**Part A, a correction (no test needed).** The creator's count proves "organic" only if it is 80% or more of the views that the pull
+uses. This is the same 80% line as for a measured gap. If it is less, the post has no proof: it is not moved and not flagged for
+this, but the flags and the lists can now see it, and its views count as "no proof". We report how many posts and views change.
+
+**Part B, a new sign (test).** *Growth after the count* = the views that the pull uses / the public views on the day that the count
+stopped (the first day of the last unchanged value, or the last day with a count).
+
+- Posts: Instagram, 10,000 views or more, no paid evidence, count at 80% or more on the day that it stopped, stopped on day 7 or later.
+- **Organic truth:** posts whose count was 95% or more of the public views on the day that it stopped. We look at them only up to that
+  day, because the count proves nothing later. For each, take the public views at day 14, 21, 30 and 45 and measure the growth from
+  there to the day of the stop (7 days later or more).
+- **Boosted truth:** posts with an ad record whose count stopped before the first ad day.
+- **Cut-offs:** 1.5, 2, 3 and 5 times. Choose the lowest that marks 1% or less of the older organic posts at every stop age.
+- **Pass:** it marks 2% or less of the new organic posts, and it finds 30% or more of the boosted posts (older and new together, because
+  new posts are few). Under 100 older organic posts, under 50 new ones or under 30 boosted ones: "not enough data".
+- **Use if it passes:** the post goes on the "look first" list and out of the number to quote, like a late jump. If it fails: only part A.
+- *Changed before the test numbers:* the first text of the organic truth used only posts whose count still covers the views. That
+  leaves out posts because they grew, so it would make the sign look too good.
+
+**Part C, the old tests again (same reason).** The flag tests above call a post organic if the count was 95% or more of the views on the
+day that it stopped, but they use the *latest* read of the post. So a boost after the stop counts as a wrong mark. We repeat
+the three Instagram flag tests with the same cut-offs and the same pass lines, and use for each organic post only its reads up to the
+day of the stop. We had already seen that 38 of the 75 older "organic" posts that grew 5 times have a count that covers less than
+half of their views. So part C is a correction, not a new independent test.
+
+**Results of parts A to C (2026-12-23, `results/creator_count_stopped_2026-12-23.json`; rebuilt by a second analyst with separate queries, same
+counts).** Instagram, published 2025-09-01 to 2026-12-21, reads to 2026-12-22.
+
+- **Part A.** 53 new posts (26.6M views) have a count below 80% of their views, so they lose their proof. With them, 3,588 of the 5,173 new
+  posts with no paid evidence (69%) have no proof. They hold 92% of the views. Older posts: 11,660 of 15,614 (75%), 87% of the views.
+  *Corrected on the same day:* the first count was 3,734 (72%). It included 146 posts whose views in use are the creator's own count
+  (BIRA has no public count for them), and those are organic by definition. Older posts: 681 such posts. The second analyst's rebuild had
+  the same first count and found these posts.
+- **Part B: not used.** Only 11 boosted test posts (line: 30), and at day 14 no cut-off marks 1% or less (5 times: 22 of 1,974, 1.1%).
+- **Part C.** 2,211 older and 923 new organic posts with 10,000 views or more, and 159 new posts with an ad record.
+
+| Flag | Older organic marked | New organic marked | Finds or adds | Answer |
+|---|---|---|---|---|
+| Engagement under 0.1% | 4 of 2,211 (0.2%) | 0 of 923 | finds 47 of 159 (29.6%) | one post under the 30% line, as before; kept |
+| Sudden jump, 10 times | 17 of 2,211 (0.8%) | 2 of 923 | adds 10 of 159 | passes, as before |
+| Late jump, 10 times | 20 of 2,090 (0.96%) | 2 of 789 | adds 22 of 159 (13.8 points) | **passes; it failed before** |
+| All three | 34 of 2,211 (1.5%) | 3 of 923 (0.3%) | finds 79 of 159 (50%) | |
+
+So the late jump is now a flag on Instagram too. This is thin: one more marked older post is over the 1% line, and 18 of the 20 marks are
+from one client. Without the largest client the three flags find 38 of 92 boosts (41%). We test it again on posts published after 2026-12-21.
+
+### The estimate as the skill gives it (rule written 2026-12-23, before the numbers)
+
+Why: the estimate test above used only boosts with an ad record. The skill also estimates boosts that are known only from the BIRA paid
+date. What we knew before this rule: on 163 posts of both kinds, 74% of groups of 10 were within 25% (boosts with an ad record: 92%; BIRA
+date only: 66%), and 8 of 99 reads before the boost were wrong when compared with the creator's count. That test did not use the flags of the skill.
+
+- **Posts:** all Instagram posts that the skill moves to an early read (its own SQL, all campaigns), with a creator count that last changed at
+  day 14 or later and after the boost start. New: published 2026-09-25 or later. Older: 2025-09-01 to 2026-09-24.
+- **Estimate:** as the skill does it for a post with no creator count: the public views of the read x normal growth to the day of the last
+  change, not more than the public views of that day. Posts that the skill flags or that show a jump are left out, as in the number to quote.
+- **Lines:** the same as before: 80% or more of 2,000 random groups of 10 within 25% of the truth, and a typical group error of 15% or
+  less. We look at boosts with an ad record and boosts with a BIRA date only apart.
+- **If BIRA date only fails on new posts,** we try three changes on the older posts and take the best one that passes there: (1) use the read
+  before the first jump of 2, 3 or 5 times between two reads that are 1 or 2 days apart; (2) use the largest read before the boost, because
+  views do not go down; (3) both. The change must then pass on the new posts. If nothing passes, the skill calls such a total ROUGH.
+
+**Result (2026-12-23, `results/organic_estimate_as_given_2026-12-23.json`).** 182 new and 705 older posts. Groups of 10, estimate within 25% of the truth
+(typical group error):
+
+| | New posts | Older posts | Read alone, new posts |
+|---|---|---|---|
+| Boost with an ad record | **84%** (11%), 79 posts: passes | 92% (7%), 145 posts | 8% |
+| Boost known only from the BIRA paid date | **61%** (18%), 103 posts: fails | 66% (14%), 560 posts | 30% |
+
+- **None of the three changes passes on the older posts** (best: the largest read before the boost, 68%). A jump cut-off makes it worse, because good
+  organic posts jump too. So nothing changes in the estimate.
+- **Why it fails:** some logged dates are later than the real start, so the last read "before the boost" already holds paid views; and a few
+  large posts decide a total (10 of the 560 older posts hold 53% of the error).
+- **New note in the skill:** ROUGH when more than 1 in 10 of the estimated Instagram posts have no ad record. With 1 of 10 such posts, 82% of the
+  groups are within 25%; with 2 of 10 it is 79%.
+- **Looked at after the numbers, so not a test:** in 18 real campaigns with 10 or more test posts, 15 totals were within 25% of the truth (read
+  alone: 7). The other three were 33%, 39% and 54% too low.
+- **What would fix it:** the post id on each ad. Then the start date comes from the ad record.
+- **At the next quarterly rebuild of the growth curve:** use only posts whose creator count proves them organic to day 110. The curve of today is 2%
+  (day 7) to 4% (day 60) too steep, because some of its posts were boosted late. With a corrected curve the conclusion stays the same.
+  We tried it at once, with 2% to 10% less growth. Boosts with an ad record, groups of 10 within 25%: older posts 92% -> 91% to 85%, new posts
+  84% -> 86% to 89%. The older posts decide, so the curve stays. Do not count the better new number as a result.
+- **At the next label rebuild:** give no organic label when the last creator count is more than 3 days older than the model day (0 posts today).
+
+### A bad low read makes a false sudden jump (rule written before the numbers, 2026-12-23)
+
+- **Found by a new user:** on some days a read is far too low, and the next day it is right again. The sudden-jump test compares a read with the read
+  just before it, so it sees a large jump that never happened, on the wrong day.
+- **Change to test:** compare with the highest earlier read (from day 1), not with the read just before it. All else stays the same.
+- **Test posts:** the same as for the sudden jump: Instagram organic by the creator's own count (up to the day it stopped), TikTok reads before the first ad day,
+  and posts with an ad record.
+- **We use it if** it marks no more organic posts on each platform, and the sudden jump loses at most 2 of the boosted posts that it finds now
+  (Instagram at 10 times, TikTok at 5 times). If not, the old test stays, and the skill only warns about a low read.
+
+**Result (2026-12-23, `results/low_read_2026-12-23.json`): passes, so we use it.**
+
+| Sudden jump | Posts marked before | Posts marked now |
+|---|---|---|
+| Instagram 10 times, new boosted posts (159) | 25 | 23 |
+| Instagram 10 times, new organic posts (926) | 2 | 2 |
+| Instagram 10 times, older organic posts (2,211) | 17 | 17 |
+| TikTok 5 times, new boosted posts (252) | 174 | 174 |
+| TikTok 5 times, organic posts (147 new, 587 older) | 4 and 7 | 4 and 7 |
+
+All Instagram flags together still mark 79 of the 159 boosted posts (the sudden jump adds 9, the late jump then adds 23), and 38 of 92 without the largest client.

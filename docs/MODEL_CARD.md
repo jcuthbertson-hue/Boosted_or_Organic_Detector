@@ -24,7 +24,9 @@ opt-in or SocAPI field is an input.
   below 80% of public views.
 - Organic: no paid evidence and (Instagram) opt-in views at 90% or more of public views; (TikTok) the client has 5 or
   more posts linked to ads, and this post has none.
-- Other posts have no label and are not used to train or test.
+- Other posts have no label and are not used to train or test. In the day-30 test, 28 Instagram posts are left out because the creator
+  count stopped before the gap opened. If all 28 were paid, recall is 80.0%; if all were organic, precision is 93.0%
+  (`results/creator_count_stopped_2026-12-23.json`).
 - Labels change after the fact: paid links arrive weeks late (see Limits).
 
 ## Training

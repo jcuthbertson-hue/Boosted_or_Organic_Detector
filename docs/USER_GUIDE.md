@@ -1,5 +1,7 @@
 # User guide: the paid vs organic table
 
+> **This table is not live yet.** Today, use the `vn-bira-standard-data-pull` plugin in Claude: the boosted-post check is inside it.
+
 One row per Instagram and TikTok campaign post. Each row tells you if the post was boosted (paid) and what to do with it
 in organic reporting. You do not need to read the model details to use it. Read `REPORTING_ACTION` and `REPORTING_REASON`.
 
@@ -61,9 +63,15 @@ the paid team can confirm. Without that client, TikTok precision is 87%. One mor
 viewer of these posts watches 1 second, against 4 seconds for the client's confirmed paid posts and 8 seconds for its
 organic posts (`results/watch_time_check_2026-12-19.json`). Paid views are often this short. It is evidence, not proof.
 
-Organic views of a boosted post (the estimate behind `TRIM` context and `ORGANIC_VIEWS_EST`): typical error 11.5%,
-77% of posts within +/-25% (117 Instagram posts checked against opt-in views). TikTok has no organic truth: opt-in
-includes Spark Ad views, so the TikTok estimate is UNVERIFIED.
+Organic views of a boosted post (the estimate behind `TRIM` context and `ORGANIC_VIEWS_EST`): use it for a total of 10 or
+more boosted posts, not for one post. On new Instagram posts (published 2026-09-25 or later, checked against the creator's own count on
+2026-12-23), 84% of the groups of 10 are within +/-25% and the typical error is 11%. That is for boosts with an ad record. If the boost is
+known only from the logged paid date, it is 61% and 18%, because some dates are later than the real start: call such a total rough
+(`results/organic_estimate_as_given_2026-12-23.json`). One post has a typical error of about 20%. The
+error depends on the day of the last read before the boost: 50% for day 0-1, 16% for day 2-6, about 7% or less from day 7 on older posts (new posts have only 7 such reads)
+(`results/organic_estimate_check_2026-12-22.json`; the older test on 117 posts gave 11.5%). In 18 real campaigns (5 new, 13 older) with 10 or
+more test posts, 15 totals were within 25% of the truth and the other three were 33% to 54% low. TikTok has no organic truth:
+opt-in includes Spark Ad views, so the TikTok estimate is UNVERIFIED.
 
 ## 4. Limits you must know
 
@@ -74,11 +82,15 @@ includes Spark Ad views, so the TikTok estimate is UNVERIFIED.
    have not measured this. Say "boosted posts removed" next to every organic benchmark.
 3. **Day-14 Instagram calls miss more boosts.** That is why those posts show `WAIT` until the day-30 score.
 4. **Do not promise per-post organic numbers to a client.** One post's estimate can be off by 25% or more. Campaign
-   totals are steadier: 95% of 10-post groups were within +/-25%.
-5. **TikTok "organic" means "no paid record, and the model finds no boost".** No platform measure confirms it.
+   totals are steadier: 84% of groups of 10 new posts, and 96% of groups of 25, were within +/-25% (boosts with an ad record; 61%
+   and 57% if only a paid date was logged).
+5. **Do not divide by the BIRA total on Instagram without the missing ad plays.** On some boosted posts BIRA holds only the plays in the Instagram app
+   (`results/missing_ad_plays_2026-12-23.json`). Use the skill's `organic_share_pct`: organic views ÷ the views of all checked posts, with the missing ad plays. If posts were left out because they look boosted, also give
+   `organic_share_with_left_out_pct`.
+6. **TikTok "organic" means "no paid record, and the model finds no boost".** No platform measure confirms it.
 
 ## 5. Where the numbers come from
 
 - Method and validation: `docs/VALIDATION.md`, `docs/MODEL_CARD.md`.
 - Monthly accuracy check: `results/accuracy_check_<date>.json` (`python3 -m detector.accuracy_check`).
-- Full report with charts: `reports/boost_report.html`.
+- Short report with charts: `reports/boost_report.html`.

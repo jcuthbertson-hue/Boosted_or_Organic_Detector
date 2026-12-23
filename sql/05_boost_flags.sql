@@ -54,7 +54,8 @@ paid AS (    -- EDW ad tables (placement split on Meta)
   UNION ALL
   SELECT 'Tiktok', a.TIKTOK_ITEM_ID, MIN(IFF(f.SPEND > 0, f.DATE, NULL)), SUM(f.SPEND),
          SUM(f.IMPRESSIONS), 0, SUM(f.VIDEO_PLAY_ACTIONS), 0
-  FROM SNOWFLAKE_EDW.EDW.DIM_TIKTOK_ADS__AD a JOIN SNOWFLAKE_EDW.EDW.FACT_TIKTOK_ADS__AD_PERFORMANCE f ON f.AD_KEY = a.AD_KEY
+  -- DIM_AD_ID, not AD_KEY: one Smart+ ad has many videos, and only the video with its own spend was boosted (docs/VALIDATION.md)
+  FROM SNOWFLAKE_EDW.EDW.DIM_TIKTOK_ADS__AD a JOIN SNOWFLAKE_EDW.EDW.FACT_TIKTOK_ADS__AD_PERFORMANCE f ON f.DIM_AD_ID = a.DIM_AD_ID
   JOIN mart m ON m.psrk = a.TIKTOK_ITEM_ID AND m.platform = 'Tiktok'
   WHERE f.DATE <= COALESCE(m.obs_latest, CURRENT_DATE)
   GROUP BY 1, 2),

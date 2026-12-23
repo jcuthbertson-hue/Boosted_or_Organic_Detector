@@ -1,0 +1,18 @@
+{
+ "what": "How rare is a very high like rate? Likes over 25% of the views (latest read). Aggregates only.",
+ "read_at": "2026-12-23, BIRA mart, all clients, in-feed posts published from 2026-09-25 with 1,000 views or more and a like count",
+ "instagram": {
+  "posts": 5258,
+  "over_25_pct": 27,
+  "posts_10000_views_or_more": 3504,
+  "of_these_over_25_pct": 8
+ },
+ "tiktok": {
+  "posts": 2849,
+  "over_25_pct": 1,
+  "posts_10000_views_or_more": 1425,
+  "of_these_over_25_pct": 0
+ },
+ "use": "The skill gives the engagement rate with and without these posts. The cause is not known: UNVERIFIED.",
+ "query_id": "01c9454d-0015-2dc7-0004-06022c24f56e"
+}

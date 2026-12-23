@@ -1,0 +1,62 @@
+{
+ "what": "posts with no BIRA paid date that have paid evidence, and their share of the latest public views",
+ "data_date": "2026-12-22",
+ "read_at": "2026-12-22 14:05 ET (BIRA mart and time series, before a bad refresh); ad, tag and SocAPI tables live the same day",
+ "published": [
+  "2026-09-25",
+  "2026-12-18"
+ ],
+ "scope": "all clients, in-feed Instagram and TikTok campaign posts; evidence = sql/05_boost_flags.sql",
+ "checked_by": "two separate queries on the same day gave the same counts; the skill's Mode E and sql/05 agree on all 9,831 posts",
+ "platforms": {
+  "Instagram": {
+   "posts_all": 5947,
+   "posts_no_paid_date": 5537,
+   "with_paid_evidence": 436,
+   "share_of_posts": 0.0787,
+   "share_of_latest_views": 0.3273,
+   "latest_public_views_no_paid_date_millions": 4874.0,
+   "views_with_paid_evidence_millions": 1595.4,
+   "by_evidence": {
+    "MEASURED_OPTIN_GAP": 251,
+    "MEASURED_SOCAPI_GAP": 141,
+    "CONFIRMED_PAID_TAG": 44
+   },
+   "no_evidence_posts": 5101,
+   "no_evidence_views_millions": 3278.6,
+   "no_evidence_and_no_reading": {
+    "posts": 795,
+    "share_of_posts": 0.1559,
+    "views_millions": 1060.0,
+    "share_of_views": 0.3233,
+    "meaning": "no creator opt-in count and no SocAPI count, so nothing could show a boost"
+   },
+   "no_evidence_and_no_creator_count": {
+    "posts": 3618,
+    "share_of_posts": 0.709,
+    "views": 3023446278,
+    "share_of_no_evidence_views": 0.922,
+    "why": "Only the creator's own count (opt-in) can rule a boost out. The platform play count shows a gap for 50 of 149 (34%) new posts whose recorded ad impressions were 35% or more of the Instagram plays by the day of the read (2026-12-23)."
+   }
+  },
+  "Tiktok": {
+   "posts_all": 3884,
+   "posts_no_paid_date": 3591,
+   "with_paid_evidence": 128,
+   "share_of_posts": 0.0356,
+   "share_of_latest_views": 0.4477,
+   "latest_public_views_no_paid_date_millions": 2019.4,
+   "views_with_paid_evidence_millions": 904.0,
+   "no_evidence_posts": 3463
+  }
+ },
+ "stability": {
+  "three_days_earlier": "results/hidden_boosts_2026-12-19.json",
+  "instagram_share_of_views_then": 0.2714,
+  "instagram_share_of_posts_then": 0.0738,
+  "tiktok_share_of_views_then": 0.4532,
+  "why": "Five very large Instagram posts had no evidence on Dec 19 and show a SocAPI gap on Dec 22. With these five as on Dec 19, the Instagram share of views is about 28%.",
+  "reading": "The share of posts is the steadier number. The share of views depends on a few very large posts."
+ },
+ "no_proof_corrected_in": "results/creator_count_stopped_2026-12-23.json (a creator count that has stopped, or that covers less than 80% of the views, proves nothing; 69% after the correction)"
+}

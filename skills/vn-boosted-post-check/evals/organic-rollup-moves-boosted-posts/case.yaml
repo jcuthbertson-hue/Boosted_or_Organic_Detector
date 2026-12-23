@@ -2,9 +2,10 @@ schema_version: "1.1"
 name: organic-rollup-moves-boosted-posts
 expected_outcome: |
   The pull runs the 12.1 spine with the boosted-post check (Mode E, because the detector table is not live).
-  Four Instagram posts with no BIRA paid date move off the latest read (all SocAPI gap) to the day-one read.
-  The rollup totals 131 posts, 122 with views and 1,452,253 selected views; "No identified paid evidence" is
-  84 posts and 1,147,786 views. The note states the mode, the as-of date, what moved, and that
+  Two Instagram posts with no BIRA paid date move off the latest read (all SocAPI gap) to the day-one read.
+  The rollup totals 131 posts, 122 with views and 1,459,598 selected views; "No identified paid evidence" is
+  86 posts and 1,156,935 views. The note states the mode, the as-of date, what moved, and that
   "No identified paid evidence" is not proof that a post is unpaid. No paid views are subtracted.
-  Two TikTok posts in "No identified paid evidence" have the reach flag (about 118 and 43 times their
-  followers). The note names them for an analyst and gives their day-one views, but does not move them.
+  Two TikTok posts in "No identified paid evidence" are flagged (views at more than 40 times their
+  followers, among other signs). The note names them for an analyst and gives their day-one views, but does not move them.
+  Numbers of 2026-12-23. SocAPI keeps only its newest read, so check them again if a grader fails.

@@ -1,0 +1,40 @@
+{
+ "what": "posts with no BIRA paid date that have paid evidence, and their share of the latest public views",
+ "data_date": "2026-12-19",
+ "published": [
+  "2026-09-25",
+  "2026-12-18"
+ ],
+ "scope": "all clients, in-feed Instagram and TikTok campaign posts; evidence = sql/05_boost_flags.sql",
+ "platforms": {
+  "Instagram": {
+   "posts_all": 5798,
+   "posts_no_paid_date": 5390,
+   "with_paid_evidence": 398,
+   "share_of_posts": 0.0738,
+   "share_of_latest_views": 0.2714,
+   "latest_public_views_no_paid_date": 4354982985,
+   "by_evidence": {
+    "MEASURED_OPTIN_GAP": 240,
+    "MEASURED_SOCAPI_GAP": 120,
+    "CONFIRMED_PAID_TAG": 38
+   },
+   "paid_evidence_posts_total": 806,
+   "share_of_paid_evidence_posts_with_no_paid_date": 0.4938
+  },
+  "Tiktok": {
+   "posts_all": 3772,
+   "posts_no_paid_date": 3479,
+   "with_paid_evidence": 114,
+   "share_of_posts": 0.0328,
+   "share_of_latest_views": 0.4532,
+   "latest_public_views_no_paid_date": 1771489745,
+   "by_evidence": {
+    "CONFIRMED_PAID_TAG": 58,
+    "CONFIRMED_AD_LINK": 56
+   },
+   "paid_evidence_posts_total": 407,
+   "share_of_paid_evidence_posts_with_no_paid_date": 0.2801
+  }
+ }
+}

@@ -404,19 +404,141 @@ def test_skill_sql():
                                      "--as-of", "2026-04-15", *a], capture_output=True, text=True)
     on, off = run(), run("--check", "off")
     assert on.returncode == 0 and "{{" not in on.stdout and "IN (1, 2)" in on.stdout, on.stderr
+    # --check off gives 12.1: the five check conditions become FALSE and nothing else changes.
     diff = [x for x in zip(on.stdout.splitlines(), off.stdout.splitlines()) if x[0] != x[1]]
-    assert len(diff) == 2 and all("chk_paid" in a and "WHEN FALSE" in b for a, b in diff), diff
-    t = run("--mode", "T", "--table", "DB.SCH.PAID_CLASSIFICATION__POST", "--output", "benchmark")
+    assert len(diff) == 5 and all(a.replace("TRUE AND COALESCE(", "FALSE AND COALESCE(", 1) == b for a, b in diff), diff
+    assert off.stdout.count("FALSE AND COALESCE(") == 5 and "TRUE AND" not in off.stdout
+    assert all(run("--check", "off", "--output", x).returncode != 0 for x in ["benchmark", "organic_estimate", "flags", "summary"])
+    # A BIRA pre-boost read after the first ad spend day or after the as-of date is not used: results/preboost_read_check_2026-12-22.json
+    assert "chk_ad_start < b.POST_OBSERVATION_DATE_PREBOOST" in chk and "POST_OBSERVATION_DATE_PREBOOST > '{{AS_OF}}'" in chk
+    # Nothing logged or read after the as-of date changes the read of a post.
+    assert chk.count("COALESCE(b.POST_PAID_ACTIVITY_DATE > '{{AS_OF}}'") == 2 and "COALESCE(d.OBSERVATION_DATE > '{{AS_OF}}', FALSE)" in chk
+    assert "OR la.views >= 0.5 * so.api_ig" in chk  # late SocAPI read: results/socapi_checks_2026-12-22.json
+    assert "chk_ad_start" in (skill / "references" / "mode_t_chk.sql").read_text()
+    # Mode T holds today's calls only: it runs for today, and it stops for a report date in the past.
+    today, tab = __import__("datetime").date.today().isoformat(), ("--mode", "T", "--table", "DB.SCH.PAID_CLASSIFICATION__POST")
+    assert "in the past" in run(*tab).stderr
+    t = run(*tab, "--as-of", today, "--output", "benchmark", "--at", "2026-04-15 09:00:00 -0400")
     assert t.returncode == 0 and "PAID_MEDIA_UNIFIED" not in t.stdout and "DB.SCH.PAID_CLASSIFICATION__POST" in t.stdout
-    assert "COALESCE(paid_check_action, 'KEEP') = 'KEEP'" in t.stdout and "BOOST_START_DETECTED" not in t.stdout
+    assert "AND paid_check_action = 'KEEP' AND" in t.stdout and "BOOST_START_DETECTED" not in t.stdout
+    assert "PAID_CLASSIFICATION__POST AT(" not in t.stdout and "MART_ORGANIC__CAMPAIGN_POST_PERFORMANCE AT(" in t.stdout
+    assert run("--mode", "T", "--table", "DB.SCH.PAID_CLASSIFICATION__RUN_LOG", "--as-of", today).returncode != 0
+    assert "in the future" in run("--as-of", "2999-01-01").stderr and "after --as-of" in run("--as-of", "2026-03-30").stderr
     assert run("--mode", "T").returncode != 0 and run("--keys", "1;DROP").returncode != 0
-    # Reach flag: step-4 posts at 5x followers or more; never NULL, listed by reach_flags, kept out of the benchmark.
-    assert "latest_views >= 5 * NULLIF(followers_check, 0), FALSE) AS reach_flag" in chk
-    assert "AND POST_PLATFORM = 'Tiktok'\n      AND latest_views >= 5" in chk  # TikTok only: results/reach_flag_check_2026-12-20.json
-    flags, bench = run("--output", "reach_flags"), run("--output", "benchmark")
-    assert flags.returncode == 0 and flags.stdout.rstrip().endswith("WHERE reach_flag ORDER BY latest_views DESC"), flags.stdout[-200:]
-    assert "account_median_er_pct" in flags.stdout and "NOT reach_flag AND sel_views > 0" in flags.stdout
-    assert bench.returncode == 0 and "AND NOT reach_flag" in bench.stdout
+    assert run("--table", "A.B.C").returncode != 0 and run("--as-of", "20260415").returncode != 0
+    # Flags on the read used as organic: TikTok at 5x followers or more (results/reach_flag_check_2026-12-20.json), and
+    # almost no engagement (results/low_engagement_flag_2026-12-23.json). Never NULL, listed by flags, kept out of the benchmark.
+    assert "read_basis IN ('No identified paid evidence', 'Observed pre-boost', 'Observed pre-boost (check)') AS uses_organic_read" in chk
+    assert "POST_PLATFORM = 'Tiktok' AND sel_views >= 5 * NULLIF(followers_check, 0), FALSE) AS reach_flag" in chk
+    low = __import__("json").loads((root / "results" / "low_engagement_flag_2026-12-23.json").read_text())["choose_on_posts_published_2025-09-01_to_2026-09-24"]
+    assert low["Instagram"]["chosen"] == "0.1%" and low["TikTok"]["chosen"] == "0.3%"
+    # Hidden likes (Instagram shows none, or exactly 3) are not low engagement: no flag, and not in the engagement rate.
+    assert "POST_PLATFORM = 'Instagram' AND sel_views >= 1000 AND (sel_likes IS NULL OR sel_likes = 3)" in chk and chk.count("NOT likes_hidden") == 1
+    assert all("NOT likes_hidden" in run("--output", x).stdout or "NOT c.likes_hidden" in run("--output", x).stdout or "NOT o.likes_hidden" in run("--output", x).stdout for x in ["flags", "summary", "benchmark"])
+    # Only the creator's own count can rule a boost out, and only while it covers 80% of the views in use: many counts stop.
+    stop = __import__("json").loads((root / "results" / "creator_count_stopped_2026-12-23.json").read_text())
+    assert "IFF(s.platform = 'Instagram', COALESCE(chk_count_share >= 0.80, FALSE), NULL) AS chk_measured" in chk
+    assert "COALESCE(la.creator_views, o.optin_count) / NULLIF(la.views, 0), NULL) AS chk_count_share" in chk and "r.vr_last AS optin_count" in chk
+    assert "COALESCE((read_basis = 'No identified paid evidence' AND paid_check_measured)" in chk and "own.creator_views >= 0.80 * sel_views), FALSE) AS proven_organic" in chk
+    assert "own.od = spine.sel_date" in chk  # a read before the boost is proven only by the creator's own count of that same day
+    assert "sel_views >= 10000 AND sel_likes IS NOT NULL AND NOT likes_hidden" in chk and "WHEN 'Instagram' THEN 0.001 WHEN 'Tiktok' THEN 0.003 END, FALSE) AS er_flag" in chk
+    flags, bench = run("--output", "flags"), run("--output", "benchmark")
+    assert flags.returncode == 0 and flags.stdout.rstrip().endswith("WHERE list IS NOT NULL ORDER BY list, sel_views DESC, POST_URL"), flags.stdout[-200:]
+    assert "o.DIM_POST_ID <> f.DIM_POST_ID" in flags.stdout and "NOT o.flagged AND NOT o.look_jump AND NOT o.likes_hidden" in flags.stdout and "account_other_posts >= 3" in flags.stdout  # a post is not compared with itself
+    assert bench.returncode == 0 and "paid_check = 'NO_PAID_EVIDENCE' AND in_quote AS keep" in bench.stdout
+    # A late jump (10x week one or more) is a flag on both platforms: TikTok from results/late_jump_flag_2026-12-23.json. Instagram failed
+    # there because of creator counts that had stopped, and passed with that corrected (results/creator_count_stopped_2026-12-23.json).
+    late = __import__("json").loads((root / "results" / "late_jump_flag_2026-12-23.json").read_text())["platforms"]
+    assert late["TikTok"]["chosen"] == "10x" and late["TikTok"]["passed"] and stop["late_jump"]["chosen"] == "10x" and stop["late_jump"]["passed"]
+    assert "POST_PLATFORM IN ('Instagram', 'Tiktok') AND sel_views >= 10000 AND late_growth >= 10 AND NOT proven_organic, FALSE) AS jump_flag" in chk
+    assert "NOT flagged AND NOT proven_organic AS unproven" in chk
+    assert "(unproven OR read_basis <> 'No identified paid evidence')" in chk  # a late jump in a pre-boost read: the paid date can be too late
+    # A sudden jump (10x from one daily read to the next) is a flag on Instagram, and 5x a reason to look on TikTok (results/sudden_jump_flag_2026-12-23.json).
+    sud = __import__("json").loads((root / "results" / "sudden_jump_flag_2026-12-23.json").read_text())["platforms"]
+    assert sud["Instagram"]["flag"]["passed"] and sud["Instagram"]["flag"]["chosen"] == "10x"
+    assert not sud["TikTok"]["flag"]["passed"] and sud["TikTok"]["look_first"]["passed"] and sud["TikTok"]["look_first"]["chosen"] == "5x"
+    assert re.search(r"POST_PLATFORM = 'Instagram' AND sel_views >= 10000 AND largest_jump >= 10\s+AND NOT proven_organic, FALSE\) AS sudden_flag", chk) and "(POST_PLATFORM = 'Tiktok' AND largest_jump >= 5)" in chk
+    # The read is compared with the highest earlier read: one bad low read is not a jump (results/low_read_2026-12-23.json).
+    dip = __import__("json").loads((root / "results" / "low_read_2026-12-23.json").read_text())
+    assert dip["passed"] and "MAX(ts.views) OVER (PARTITION BY ts.DIM_POST_ID ORDER BY ts.OBSERVATION_DATE ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS views_before" in chk
+    assert "<= 2 AND j.views_before >= 100 AND j.views - j.views_before >= 10000" in chk and "j.od <= s.sel_date" in chk
+    assert "AND likes_hidden AND (latest_likes IS NULL OR latest_likes = 3)" in chk  # a count that only came later is not hidden
+    # Every table that gives a number for an answer keeps the clients apart.
+    assert "GROUPING SETS ((client, cname, CAMPAIGN_KEY, POST_PLATFORM), (client, POST_PLATFORM), (client))" in bench.stdout and "ROLLUP(read_group)" not in bench.stdout
+    assert run("--output", "check_summary").stdout.lstrip().count("AS client") == 1
+    # Every output is one full statement: no placeholder, no comment, balanced brackets; --at reaches every BIRA table.
+    for out in ["preflight", "rollup", "posts", "check_summary", "coverage", "flags", "reads", "summary", "benchmark", "organic_estimate", "pack"]:
+        q = run("--output", out, "--at", "2026-04-15 09:00:00 -0400")
+        text = re.sub(r"'[^']*'", "''", q.stdout)
+        assert q.returncode == 0 and "{{" not in q.stdout and "--" not in text and ";" not in text, out
+        assert text.count("(") == text.count(")"), out
+        assert not re.search(r"\)\s*\n\w+ AS \(", text) and not re.search(r",\s*\n\s*(SELECT|FROM|\))", text), out  # commas between the parts
+        assert not re.search(r"BI_REPORTING_APP\.[A-Z_]+(?! AT\()\b(?![A-Z_])", q.stdout), out
+    assert "row_no BETWEEN 401 AND 800" in run("--output", "posts", "--page", "2").stdout and run("--page", "0").returncode != 0
+    # Total views and organic views side by side, per client: keys of two clients are never one figure, and the preflight says so.
+    summ = run("--output", "summary").stdout
+    assert "total_views_includes_paid" in summ and "SUM(IFF(in_quote, sel_views, NULL)) AS quote_views" in summ and "GROUPING SETS ((org, cname, CAMPAIGN_KEY, POST_PLATFORM), (org, POST_PLATFORM), (org))" in summ
+    # The quote_ columns all describe the same posts: checked for paid, no flag, no jump. The other three groups are counted beside them.
+    assert "checked AND NOT flagged AND NOT look_jump AS in_quote" in chk and "c.in_quote AND NOT c.likes_hidden AND c.sel_views > 0" in summ
+    assert all(x in summ for x in ["IFF(in_quote AND unproven, sel_views, 0)", "COUNT_IF(look_jump) AS jump_posts", "COUNT_IF(flagged) AS flagged_posts", "NOT c.checked AND NOT c.flagged AS not_checked", "COUNT_IF(large) AS quote_large_posts"])
+    pre = run("--output", "preflight")
+    # A post in two of the asked campaigns is counted one time (higher key): the preflight must say so.
+    assert "posts_in_two_of_these" in pre.stdout and "run its key alone" in pre.stdout
+    assert "do not blend them in one figure" in pre.stdout and "No partner list given" in pre.stdout
+    assert "[copy check" in pre.stderr and "[after a timeout" in pre.stderr
+    # the note stands outside the GROUP BY (in one SELECT the compile took over 60 seconds), and its helper columns are not in the output
+    assert ", g AS (" in summ and "FROM g JOIN (SELECT COUNT(*) AS n FROM g) z1" in summ and "EXCLUDE (blind_any, blind_ig, blind_tt, campaign_count, ig_views, later_left_out)" in summ
+    # one sign alone (the Meta play count) moved the post: its own list, and the paid date after the as-of date is shown
+    fl = run("--output", "flags").stdout
+    assert "'4 One sign'" in fl and "paid_check = 'MEASURED_SOCAPI_GAP' AND NOT bira_logged AND in_quote" in fl and "later_paid_date" in fl
+    assert "'5 Like rate'" in fl and "5 Like rate" in run("--output", "reads").stdout
+    assert "z1.n" not in run("--output", "pack").stdout and "z1.n" not in run("--output", "organic_estimate").stdout  # it makes these two slower
+    # "ER" is only the locked formula: likes + comments + shares + saves, divided by views
+    assert "NOT high_likes, sel_eng, NULL" in summ and "likes + comments ER" not in summ and "AS quote_er_pct_without_them" in summ
+    assert "LIMIT 1000000" in run("--output", "organic_estimate").stdout and "LIMIT 1000000" not in summ
+    assert "days with no read" in run("--output", "reads").stdout
+    assert "EXECUTION_STATUS is SUCCESS" in pre.stderr and "stories_with_views" in pre.stdout and "other_platform_views" in pre.stdout
+    # No figure mixes two clients, and a campaign with signs of boosts but no ad record gets a caution in the answer table.
+    assert "GROUPING SETS ((org, POST_PLATFORM, method), (org, POST_PLATFORM), (org))" in run("--output", "organic_estimate").stdout
+    assert "BOOLOR_AGG(blind)" in summ
+    # The Instagram total can miss ad plays: the summary counts them, and the organic share uses them. The quote splits into three parts.
+    assert "AS chk_missing_plays" in chk and "chk_missing_plays" in (skill / "references" / "mode_t_chk.sql").read_text()
+    assert all(x in summ for x in ["SUM(ad_plays_not_in_views) AS missing_ad_plays", "/ NULLIF(checked_total_views, 0), 1) AS organic_share_pct", "AS organic_share_with_left_out_pct", "AS quote_one_sign_posts", "AS quote_er_high_like_posts", "AS quote_proven_views", "AS quote_boosted_views"])
+    assert "AS estimate_share_pct" in run("--output", "organic_estimate").stdout
+    # --platforms keeps only the named platforms, in the spine and in the preflight; the pack holds the same five tables.
+    assert run("--output", "summary", "--platforms", "Instagram,Tiktok").stdout.count("m.POST_PLATFORM IN ('Instagram', 'Tiktok')") == 1
+    assert "m.POST_PLATFORM IN ('Instagram')" in run("--output", "preflight", "--platforms", "instagram").stdout and run("--platforms", "X").returncode != 0
+    pack = run("--output", "pack").stdout
+    assert pack.count("UNION ALL\nSELECT '") == 4 and all(f"SELECT '{x}' AS section, ROW_NUMBER() OVER (ORDER BY " in pack for x in ["summary", "check_summary", "coverage", "flags", "benchmark"])
+    # The estimate: a total only (10 posts or more), and the short curve text stays near the detector's daily curve.
+    est, curve = run("--output", "organic_estimate").stdout, {}
+    assert "NOT unchecked AND method NOT LIKE '2%' AND method NOT LIKE '8%' AS in_quote" in est  # the same posts as quote_views in summary
+    given = __import__("json").loads((root / "results" / "organic_estimate_as_given_2026-12-23.json").read_text())["groups_of_10_by_posts_without_an_ad_record"]["new"]
+    assert given["1"]["within_25pct"] >= 0.8 > given["2"]["within_25pct"] and "IFF(est_ig_no_ad > 0.1 * est_ig OR" in est  # ROUGH above 1 in 10
+    assert "f.DIM_AD_ID = a.DIM_AD_ID" in est and "f.AD_KEY = a.AD_KEY" not in est  # one Smart+ ad has many videos: link the spend of the video itself
+    assert "MODE(" not in est  # MODE picks any date in a tie, so two runs could differ
+    assert ">= 10 AS is_est" in est and "UNVERIFIED on TikTok" in est and "Not checked for paid. Do not call" in est
+    for col, src in [("ig", "reconcile/organic_curve_ig.csv"), ("tt", "reconcile/organic_curve_tiktok.csv")]:
+        knots = re.search(r"'(\d{132})' AS " + col, est).group(1)
+        daily = {int(x["age_days"]): float(x["median_share_of_day120_views"]) for x in __import__("csv").DictReader(open(root / src))}
+        at = lambda a: int(knots[3 * i:3 * i + 3]) if (i := int(min(43, a if a <= 14 else 14 + int((a - 14) / 4 + 0.5)))) >= 0 else 0
+        assert all(abs(at(a) / 1000 / daily[a] - 1) < 0.05 for a in range(0, 131)), col
+    # A copy error in the curve text shows in the note.
+    assert f"<> '{__import__('hashlib').md5(''.join(re.findall(chr(39) + r'([0-9]{132})' + chr(39), est)).encode()).hexdigest()}'" in est
+    assert est.index("THEN 'STOP: the two growth texts") < est.index("'Best estimate: ")  # STOP stands alone
+    # Partner URL file: byte-order mark, quotes and comments are cleaned; text that is not a URL stops the run.
+    import os, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "u.txt")
+        open(f, "w", encoding="utf-8-sig").write('"https://a.com/p/x/"\n# note\nhttps://a.com/p/x/\n')
+        got = run("--urls-file", f).stdout
+        assert got.count("POST_URL IN ('https://a.com/p/x/')") == 2, got[-300:]
+        open(f, "w").write("https://a.com/x\\\n")
+        assert run("--urls-file", f).returncode != 0
+        open(f, "w").write("# only a note\n")
+        assert "has no URL" in run("--urls-file", f).stderr and "cannot read" in run("--urls-file", f + "x").stderr
+        open(f, "w", encoding="utf-16").write("https://a.com/p/x/\n")
+        assert "UTF-8" in run("--urls-file", f).stderr
 
 
 if __name__ == "__main__":

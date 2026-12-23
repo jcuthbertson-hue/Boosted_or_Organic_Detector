@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-23",
+ "question": "How many Meta plays does the BIRA view count of an Instagram post not hold?",
+ "source": "BIRA mart (VIEWS_LATEST, one row per post) and the SocAPI table (newest read), live on 2026-12-23; all clients; Instagram in-feed posts published 2026-09-25 to 2026-12-18",
+ "rule": "Only posts whose Meta plays outside Instagram and Facebook-organic are more than 25% of the Instagram plays (tier MEASURED_SOCAPI_GAP). Missing plays = Meta total - the higher of the BIRA count and Meta's Instagram + Facebook plays.",
+ "posts": 6050,
+ "posts_with_a_meta_count": 5043,
+ "bira_views": 6423283589,
+ "posts_with_a_gap": 424,
+ "posts_with_missing_plays": 374,
+ "missing_plays": 1400415570,
+ "missing_vs_bira_views": 0.218,
+ "posts_that_miss_more_than_bira_counts": 181,
+ "largest_post_share_of_missing": 0.054,
+ "what_they_are": "Ad plays, mostly on Facebook: on 20 posts, the extra plays were 1.08 times the paid Facebook video plays (results/reconciliation.json).",
+ "limits": [
+  "A minimum: 1,007 posts have no Meta count, and gaps of 25% or less are not counted.",
+  "The Meta table holds only the newest read of each post, and that read can be older than the BIRA read."
+ ]
+}

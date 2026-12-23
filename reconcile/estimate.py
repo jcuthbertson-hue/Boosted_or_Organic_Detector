@@ -7,7 +7,10 @@ Method (chosen and tested in reconcile/analyze.py and reconcile/analyze_tiktok.p
   2. Boosted post with a public read before the first spend day:
        organic = pre-boost public read x organic growth from that age to today (median curve of unboosted posts),
        capped at today's public views.
-     Instagram test vs opt-in truth: median error 11.5%, 77% of posts within 25% (117 boosted posts).
+     Instagram test vs opt-in truth: median error 11.5%, 77% of posts within 25% (117 boosted posts, 2026-10-08).
+     New posts, 2026-12-23: 22% and 54% for one post (79 posts); groups of 10: 11% and 84%. Use it for totals.
+     That is for boosts with an ad record. Known only from the logged paid date: groups of 10 18% and 61%, so call them rough
+     (results/organic_estimate_as_given_2026-12-23.json).
   3. Boosted post with no start date (model flag, or evidence without a spend or paid date): the pre-boost read is found
      from the jump in the daily public views (reconcile/boost_start.py), then method 2. Held-out Instagram test vs opt-in:
      median error 13.5%, 75% of posts within 25% (242 posts); results/boost_start_eval.json.

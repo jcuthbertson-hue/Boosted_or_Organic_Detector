@@ -7,9 +7,10 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
 > Row-level data, client names, spend per post and the trained models are kept out by `.gitignore`.
 > Recommended: make the repository private.
 
-**Full report with every chart and metric:** `reports/boost_report.html` (built by `python3 -m reports.build_report`).
+**Short report (one page):** `reports/boost_report.html` (built by `python3 -m reports.build_report`). All metrics: `docs/VALIDATION.md` and the
+JSON files in `results/`.
 
-## Status 2026-12-19: what to use, and how far to trust it
+## Status 2026-12-23: what to use, and how far to trust it
 
 1. **Use the daily table's `REPORTING_ACTION`, not the raw score.** One plain action per post: `KEEP` (organic),
    `KEEP_ORGANIC_PART` (organic part measured), `TRIM` (boosted), `WAIT` (too young), `CHECK` (no read). Each row has
@@ -38,12 +39,35 @@ Built for the BI team's paid-vs-organic research (Instagram first, then TikTok; 
    On the same files that path gives the same table (0 cells differ, `results/snowflake_proc_check.json`), and it writes
    only when the checks pass. A person runs `sql/17_snowflake_daily_task.sql` step by step: `docs/DEPLOY.md`.
 6. **Usable in a standard data pull today, without the table.** `skills/vn-boosted-post-check/` is a skill for the
-   standard BIRA data pull. Before an organic figure goes out, it finds Instagram and TikTok posts with paid evidence
+   standard BIRA data pull. It is inside the `vn-bira-standard-data-pull` plugin for Claude (version 1.1.0 or later). Before an organic figure goes out, it finds Instagram and TikTok posts with paid evidence
    but no BIRA paid date, and gives them a read from before the boost or the day-one read. Among posts with no BIRA
-   paid date (published 2026-09-25 to 2026-12-18), posts with paid evidence held 27% (Instagram) and 45% (TikTok) of
-   the latest public views. It reads the evidence directly today (no model) and switches to the daily table when that
-   is live. Because some boosts have no record, it also flags TikTok posts with views at 5 times followers or more
-   for an analyst (`results/reach_flag_check_2026-12-20.json`). With the check off it gives the same result as the standard pull (tested 2026-12-20).
+   paid date (published 2026-09-25 to 2026-12-18, read 2026-12-22), 8% of Instagram posts and 4% of TikTok posts have paid
+   evidence, and they held 33% and 45% of the latest public views (`results/hidden_boosts_2026-12-22.json`; the view share
+   depends on a few very large posts: Instagram was 27% on 2026-12-19). It reads the evidence directly today (no model) and switches to the daily table when that
+   is live. Because some boosts have no record, it also flags posts that look boosted: TikTok views at 5 times followers or more
+   (`results/reach_flag_check_2026-12-20.json`), almost no engagement on 10,000 views or more (`results/low_engagement_flag_2026-12-23.json`),
+   views that grow 10 times or more after week one (`results/late_jump_flag_2026-12-23.json`), or a sudden jump in Instagram views
+   (`results/sudden_jump_flag_2026-12-23.json`). On new posts the flags find 50% of the 159 Instagram boosts and
+   77% of the 251 TikTok boosts that have an ad record and 10,000 views or more, and they mark 3 of 923 new organic Instagram posts and 2 of 164 new organic TikTok posts (Instagram numbers corrected in `results/creator_count_stopped_2026-12-23.json`). The Instagram engagement flag missed its pass line by one
+   post and stays as a question for a person. Signs that are too weak for a flag (growth of 5 to 10 times after week one, a smaller sudden jump
+   on TikTok) go on a "look first" list. A post that only Meta's play count calls boosted goes on its own list if it moves 10% or more of the number:
+   that sign is right on 92% of the 840 posts we could check (`results/view_gap_sign_2026-12-23.json`). On Instagram, 69% of the posts with no paid evidence have no creator
+   count that covers their views, so nothing can prove that they are organic. With the check off it gives the same result as the standard pull (tested 2026-12-23 on a
+   pull of 131 posts: 50 of 50 values are the same; all tests: `results/skill_acceptance_2026-12-23.json`).
+   It also drops a BIRA "pre-boost" read that is dated after the first ad day (93 posts, `results/preboost_read_check_2026-12-22.json`).
+   For a report with a past date, nothing that was logged or read after that date changes the read of a post (one named
+   exception: the Instagram play count, which has no history; the output counts the posts that depend on it).
+7. **Organic estimate: good for a total, not for one post** (checked again 2026-12-22 on new Instagram posts,
+   `results/organic_estimate_check_2026-12-22.json`). Groups of 10 boosted posts with an ad record: typical error 12%, 82% within +/-25%.
+   **Boosts known only from the logged BIRA paid date are weaker:** 18% and 61% (103 new posts, `results/organic_estimate_as_given_2026-12-23.json`;
+   the same test gives 84% for boosts with an ad record), because some logged dates are later than the real start. The skill then calls the total ROUGH.
+   In 18 real campaigns (5 new, 13 older) with 10 or more test posts, 15 totals were within 25% of the truth; the other three were 33% to 54% too low.
+   One post: 20% typical error (71 new posts; 22% in the first look at 68), because new posts are boosted sooner (64 of 71 have their last clean read by day 6). The
+   11.5% below is from older posts. When all posts start from a day 0 or day 1 read, only 71% of groups of 10 are within +/-25%.
+   TikTok has no organic truth, so TikTok estimates are UNVERIFIED.
+8. **A BIRA total can miss ad plays on Instagram.** On 374 of 6,050 Instagram posts (published 2026-09-25 to 2026-12-18), Meta counts at least 1.40
+   billion more plays than BIRA, mostly ads on Facebook; all BIRA views of these 6,050 posts are 6.42 billion (`results/missing_ad_plays_2026-12-23.json`).
+   Organic views do not change, but an organic share of the BIRA total is too high. The skill counts the missing plays and uses them in the share.
 
 Model in use: **v2.3** (`docs/MODEL_CARD.md`), chosen over v2.2 by the rule written before the test. The two are
 practically the same model. It is built with scikit-learn 1.9.1, the newest Snowflake offers: same call as the evaluated
@@ -62,9 +86,10 @@ organic views? We tested every paid metric against Instagram opt-in views, which
 2. **The subtraction still fails for one post.** Paid is a median 94% of public views on a boosted post, so a small paid
    error becomes a large organic error. Best case (public - paid IG impressions): median error 70%, 31% of posts within
    +/-25%, 11% negative. On the 10 posts in the paid team's post-ID tag, 47% of in-flight days give negative organic.
-3. **Use the pre-boost read x organic growth instead.** Last public read before the first ad day, grown by the median
+3. **Use the pre-boost read x organic growth instead, for a total.** The data pull reports the pre-boost read as it is (safe, but low) and
+   gives the estimate beside it when somebody asks how much of the total was organic. Last public read before the first ad day, grown by the median
    curve of unboosted posts: median error 11.5%, 77% of posts within +/-25%, never negative (117 boosted Instagram
-   posts vs opt-in). 10-post campaign totals: 95% within +/-25% (subtraction: 59%). A read on day 14+ gives 8.6% error.
+   posts vs opt-in; new posts are worse, see Status 7). 10-post campaign totals: 95% within +/-25% (subtraction: 59%). A read on day 14+ gives 8.6% error (October test, 65 posts; the check of 2026-12-22 on 60 posts gave 3%).
 4. **The paid team's post-ID tag is the best proof of paid** (`PAID_MEDIA_UNIFIED.ext_p3_organic_post_id`, Sep 2026+).
    Our Meta ad-name rule finds 21 of 21 tagged Instagram posts. The TikTok Spark item-id link finds 6 of 9 tagged
    TikTok posts, and 0 of the 3 that are tracked campaign posts.
@@ -79,15 +104,15 @@ organic views? We tested every paid metric against Instagram opt-in views, which
 **Caveat that can change the decision:** TikTok organic after a boost is UNVERIFIED. TikTok opt-in includes Spark Ad
 views, so there is no organic truth. The curve method passes a back-test on unboosted TikTok posts only.
 
-### Coverage today (all boosted campaign posts in the daily table, data read 2026-10-07)
+### Coverage today (all boosted campaign posts in the daily table, run of 2026-10-08)
 
 | | Instagram (2,488 posts) | TikTok (1,093 posts) |
 |---|---|---|
 | Organic measured (opt-in that kept updating) | 35% | 0% |
 | Opt-in until it stopped updating, then organic curve | 31% | 0% |
-| Estimate, high or medium confidence (pre-boost read on day 7+) | 14% | 45% |
+| Estimate, high or medium confidence (pre-boost read on day 7+) | 18% | 45% |
 | Estimate, low confidence (read before day 7) | 6% | 31% |
-| Not separable (boosted before the first read) | 14% | 24% |
+| Not separable (boosted before the first read) | 10% | 24% |
 
 Source: `results/organic_coverage.json` (`python3 -m reconcile.coverage_from_table`). The first version counted frozen
 opt-in as measured (71% of 2,946 Instagram posts); the frozen opt-in fix (plan amendment 4) moved those posts out.
@@ -155,7 +180,7 @@ C4 here tests the F1 half only; its coverage half (85% or more scored) is not co
 - Labels arrive late. In the same publish window at day 14, TikTok had 10 paid labels in October (191 posts) and 27 in
   December (226 posts) (`results/rebuild_check.json`). Fresh-2 is now used; a new model needs a new clean set.
 
-Locked test (October, before fresh-2): C1 and C2 sat within half a point of their lines on both platforms; that is inside the noise of one test set. A
+Locked test (October, before fresh-2): Instagram C1 and TikTok C2 sat within half a point of their lines; that is inside the noise of one test set. A
 month-by-month check inside the training period (`results/month_folds.json`; train on earlier posts, score the next
 month, Mar-Jun 2026) shows how large that noise is: TikTok day-30 F1 0.90-0.97, Instagram day-30 0.75-0.90, Instagram
 day-14 0.56-0.93; more training data did not raise F1. So the TikTok F1 gap (0.003) is not a real shortfall, and the

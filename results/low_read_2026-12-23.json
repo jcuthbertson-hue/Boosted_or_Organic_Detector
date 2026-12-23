@@ -1,0 +1,77 @@
+{
+ "date": "2026-12-23",
+ "question": "One bad low read, then a normal read, looks like a sudden jump. Does it help to compare each read with the highest earlier read (from day 1), not with the read just before it?",
+ "rule": "docs/IMPROVEMENT_PLAN.md, 'A bad low read makes a false sudden jump', written before the numbers",
+ "source": "BIRA mart and daily reads, live on 2026-12-23 with reads to 2026-12-22; ad records to 2026-12-22; all clients; 10,000 views or more (TikTok organic: 1,000 or more, reads before the first ad day); older = published 2025-09-01 to 2026-09-24, new = 2026-09-25 to 2026-12-21",
+ "instagram_10x": {
+  "new_boosted": {
+   "posts": 159,
+   "before": 25,
+   "after": 23
+  },
+  "older_boosted": {
+   "before": 18,
+   "after": 18
+  },
+  "new_organic": {
+   "posts": 926,
+   "before": 2,
+   "after": 2
+  },
+  "older_organic": {
+   "posts": 2211,
+   "before": 17,
+   "after": 17
+  },
+  "new_no_record": {
+   "before": 62,
+   "after": 61
+  },
+  "older_no_record": {
+   "before": 115,
+   "after": 115
+  }
+ },
+ "tiktok_5x": {
+  "new_boosted": {
+   "posts": 252,
+   "before": 174,
+   "after": 174
+  },
+  "older_boosted": {
+   "before": 314,
+   "after": 313
+  },
+  "new_organic": {
+   "posts": 147,
+   "before": 4,
+   "after": 4
+  },
+  "older_organic": {
+   "posts": 587,
+   "before": 7,
+   "after": 7
+  },
+  "older_no_record": {
+   "before": 266,
+   "after": 264
+  }
+ },
+ "passed": true,
+ "decision": "Use the highest earlier read. It marks no more organic posts and loses 2 boosted Instagram posts and 0 new boosted TikTok posts.",
+ "instagram_flags_together_with_the_change": {
+  "new_boosted_posts_with_ad_record": 159,
+  "low_engagement": 47,
+  "sudden_jump_adds": 9,
+  "late_jump_adds": 23,
+  "any_flag": 79,
+  "without_the_largest_client": {
+   "posts": 92,
+   "any_flag": 38
+  }
+ },
+ "limits": [
+  "The organic TikTok posts here leave out posts with a BIRA paid date before the first ad day, so the counts differ a little from sudden_jump_flag_2026-12-23.json. The published TikTok rate stays the one in that file.",
+  "The change was found on a live campaign of the new group, so the new group is not fully independent."
+ ]
+}

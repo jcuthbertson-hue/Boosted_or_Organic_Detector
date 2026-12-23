@@ -1,0 +1,94 @@
+{
+ "note": "Is the BIRA pre-boost read (LATEST_BEFORE_BOOST) really from before the boost? First ad spend day from post-ID tags and ad links, all clients, all publish dates. Aggregates only.",
+ "read_at": "2026-12-22 14:05 ET (BIRA mart and time series); ad tables live on 2026-12-22",
+ "rows": [
+  {
+   "bira_read_vs_first_ad_spend_day": "after",
+   "platform": "Instagram",
+   "posts": 59,
+   "bira_preboost_views": 14186343,
+   "posts_with_a_read_before_the_ads": 28,
+   "bira_views_same_posts": 5059541,
+   "views_at_last_read_before_the_ads": 669333,
+   "median_ratio": 1.13,
+   "posts_over_1_5x": 8,
+   "posts_over_3x": 6
+  },
+  {
+   "bira_read_vs_first_ad_spend_day": "after",
+   "platform": "TikTok",
+   "posts": 34,
+   "bira_preboost_views": 122933926,
+   "posts_with_a_read_before_the_ads": 22,
+   "bira_views_same_posts": 63832726,
+   "views_at_last_read_before_the_ads": 579691,
+   "median_ratio": 381.03,
+   "posts_over_1_5x": 21,
+   "posts_over_3x": 21
+  },
+  {
+   "bira_read_vs_first_ad_spend_day": "before",
+   "platform": "Instagram",
+   "posts": 327,
+   "bira_preboost_views": 12106622,
+   "posts_with_a_read_before_the_ads": 235,
+   "bira_views_same_posts": 7196422,
+   "views_at_last_read_before_the_ads": 7370452,
+   "median_ratio": 1.0,
+   "posts_over_1_5x": 0,
+   "posts_over_3x": 0
+  },
+  {
+   "bira_read_vs_first_ad_spend_day": "before",
+   "platform": "TikTok",
+   "posts": 249,
+   "bira_preboost_views": 7500397,
+   "posts_with_a_read_before_the_ads": 167,
+   "bira_views_same_posts": 2207785,
+   "views_at_last_read_before_the_ads": 2258131,
+   "median_ratio": 1.0,
+   "posts_over_1_5x": 0,
+   "posts_over_3x": 0
+  },
+  {
+   "bira_read_vs_first_ad_spend_day": "same day",
+   "platform": "Instagram",
+   "posts": 16,
+   "bira_preboost_views": 281089,
+   "posts_with_a_read_before_the_ads": 14,
+   "bira_views_same_posts": 277442,
+   "views_at_last_read_before_the_ads": 273370,
+   "median_ratio": 1.02,
+   "posts_over_1_5x": 0,
+   "posts_over_3x": 0
+  },
+  {
+   "bira_read_vs_first_ad_spend_day": "same day",
+   "platform": "TikTok",
+   "posts": 8,
+   "bira_preboost_views": 6940,
+   "posts_with_a_read_before_the_ads": 6,
+   "bira_views_same_posts": 6476,
+   "views_at_last_read_before_the_ads": 6239,
+   "median_ratio": 1.06,
+   "posts_over_1_5x": 0,
+   "posts_over_3x": 0
+  }
+ ],
+ "decision": "A BIRA pre-boost read dated after the first ad spend day is replaced by the last read before the ads, else the day-one read. A read from the first ad spend day itself is kept.",
+ "why_bira_misses_it": "BIRA takes its boost date from the logged paid date. For these 93 posts the ads started earlier than that date.",
+ "pre_boost_read_at_5x_followers": {
+  "basis": "TikTok, all clients, published 2026-09-01 to 2026-12-15, BIRA selection LATEST_BEFORE_BOOST, one row per post, followers = larger of owner and combined latest count",
+  "posts": 264,
+  "pre_boost_views": 15303803,
+  "posts_at_5x_or_more": 3,
+  "views_of_these": 11333004,
+  "use": "flag for an analyst; the 5x line was not tested separately on pre-boost reads"
+ },
+ "paid_date_after_report_date": {
+  "basis": "All clients, posts published 2026-09-01 to 2026-11-10, report date 2026-11-15, BIRA copy of 2026-12-22 14:05 ET",
+  "posts_still_pre_boost_only_because_of_a_later_paid_date": 16,
+  "views": 11139211,
+  "fix": "the skill ignores a BIRA paid date after the report date"
+ }
+}

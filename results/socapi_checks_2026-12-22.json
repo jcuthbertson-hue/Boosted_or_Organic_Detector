@@ -1,0 +1,61 @@
+{
+ "note": "Two checks of the Instagram SocAPI gap signal (total plays - Instagram plays - Facebook plays > 25% of Instagram plays). Aggregates only.",
+ "read_at": "2026-12-22 14:05 ET (BIRA mart); SocAPI table and BIRA time series live on 2026-12-22",
+ "signal_check": {
+  "basis": "Instagram posts with a SocAPI read and a creator opt-in read on the same day",
+  "posts_with_gap": 1513,
+  "posts_with_gap_and_optin": 833,
+  "of_these_with_optin_gap_under_80pct": 765,
+  "share_pct": 91.8,
+  "public_views_over_instagram_plays_median": 1.0,
+  "reading": "The public count equals SocAPI's Instagram plays, and it includes paid views (in the gap group the creator's organic count is typically 7% of it)."
+ },
+ "late_read_rule": {
+  "why": "SocAPI keeps only the newest read. In a report with a past as-of date, that read can show a boost that started after the report date.",
+  "rule": "A SocAPI read after the as-of date counts only if the post already had at least half of those Instagram plays on the as-of date.",
+  "test": "764 posts with a SocAPI gap and a BIRA paid date, weekly as-of dates from 2026-06-01 up to the SocAPI read: 9,855 post-dates, 8,842 boosted before the as-of date and 1,013 not yet boosted",
+  "by_minimum_share": [
+   {
+    "share": 0,
+    "boosts_kept": 8842,
+    "wrong_flags": 1013
+   },
+   {
+    "share": 0.1,
+    "boosts_kept": 8516,
+    "wrong_flags": 557
+   },
+   {
+    "share": 0.25,
+    "boosts_kept": 8213,
+    "wrong_flags": 357
+   },
+   {
+    "share": 0.5,
+    "boosts_kept": 7725,
+    "wrong_flags": 219
+   },
+   {
+    "share": 0.75,
+    "boosts_kept": 7151,
+    "wrong_flags": 128
+   },
+   {
+    "share": 0.9,
+    "boosts_kept": 6605,
+    "wrong_flags": 87
+   }
+  ],
+  "chosen": 0.5,
+  "boosts_kept_pct": 87.4,
+  "wrong_flags_pct_of_not_boosted": 21.6
+ },
+ "optin_gap_can_close": {
+  "basis": "All clients, in-feed Instagram posts published 2026-09-25 to 2026-11-30 with an opt-in read by 2026-11-30 and by 2026-12-22; same opt-in rule as the check (organic count under 80% of public views)",
+  "posts": 1313,
+  "gap_on_2026_11_30": 287,
+  "of_these_gone_on_2026_12_22": 12,
+  "new_gap_on_2026_12_22": 59,
+  "reading": "A gap can close or open. Run the check again before a final report."
+ }
+}

@@ -1,0 +1,435 @@
+{
+ "check": "the organic estimate as the skill gives it (its own reads, flags and growth text), against the creator's own count, for boosts with an ad record and boosts known only from the BIRA paid date",
+ "date": "2026-12-23",
+ "data": "Instagram in-feed posts of all campaigns, published 2025-09-01 to 2026-12-21, reads and ads to 2026-12-22",
+ "rule": "docs/IMPROVEMENT_PLAN.md, 'The estimate as the skill gives it' (written before the numbers)",
+ "truth": "the creator's count at its last change, at day 14 or later and after the boost start. The estimate uses only the public views, as for a post with no creator count, and stops at the public views of that day",
+ "goal": {
+  "groups_of_10_within_25pct_min": 0.8,
+  "typical_group_error_max": 0.15
+ },
+ "posts_left_out_no_public_count_at_the_read": 42,
+ "new (published 2026-09-25 or later)": {
+  "flagged_and_left_out": 0,
+  "ad record": {
+   "posts": 79,
+   "campaigns": 10,
+   "largest_campaign_posts": 53,
+   "one_post": {
+    "typical_error": 0.222,
+    "within_25pct": 0.544
+   },
+   "total_vs_truth": {
+    "estimate": 1.066,
+    "read_alone": 0.536
+   },
+   "groups_of_10": {
+    "estimate": {
+     "typical_error": 0.114,
+     "within_25pct": 0.837
+    },
+    "read_alone": {
+     "typical_error": 0.376,
+     "within_25pct": 0.079
+    }
+   },
+   "groups_of_25": {
+    "estimate": {
+     "typical_error": 0.07,
+     "within_25pct": 0.961
+    },
+    "read_alone": {
+     "typical_error": 0.433,
+     "within_25pct": 0.004
+    }
+   }
+  },
+  "BIRA date only": {
+   "posts": 103,
+   "campaigns": 28,
+   "largest_campaign_posts": 17,
+   "one_post": {
+    "typical_error": 0.143,
+    "within_25pct": 0.66
+   },
+   "total_vs_truth": {
+    "estimate": 0.837,
+    "read_alone": 0.553
+   },
+   "groups_of_10": {
+    "estimate": {
+     "typical_error": 0.176,
+     "within_25pct": 0.61
+    },
+    "read_alone": {
+     "typical_error": 0.345,
+     "within_25pct": 0.3
+    }
+   },
+   "groups_of_25": {
+    "estimate": {
+     "typical_error": 0.199,
+     "within_25pct": 0.565
+    },
+    "read_alone": {
+     "typical_error": 0.324,
+     "within_25pct": 0.355
+    }
+   }
+  },
+  "both": {
+   "posts": 182,
+   "campaigns": 36,
+   "largest_campaign_posts": 53,
+   "one_post": {
+    "typical_error": 0.182,
+    "within_25pct": 0.61
+   },
+   "total_vs_truth": {
+    "estimate": 0.87,
+    "read_alone": 0.55
+   },
+   "groups_of_10": {
+    "estimate": {
+     "typical_error": 0.141,
+     "within_25pct": 0.698
+    },
+    "read_alone": {
+     "typical_error": 0.38,
+     "within_25pct": 0.212
+    }
+   },
+   "groups_of_25": {
+    "estimate": {
+     "typical_error": 0.152,
+     "within_25pct": 0.624
+    },
+    "read_alone": {
+     "typical_error": 0.343,
+     "within_25pct": 0.3
+    }
+   }
+  }
+ },
+ "older (published 2025-09-01 to 2026-09-24)": {
+  "flagged_and_left_out": 8,
+  "ad record": {
+   "posts": 145,
+   "campaigns": 18,
+   "largest_campaign_posts": 39,
+   "one_post": {
+    "typical_error": 0.073,
+    "within_25pct": 0.752
+   },
+   "total_vs_truth": {
+    "estimate": 0.927,
+    "read_alone": 0.675
+   },
+   "groups_of_10": {
+    "estimate": {
+     "typical_error": 0.067,
+     "within_25pct": 0.919
+    },
+    "read_alone": {
+     "typical_error": 0.273,
+     "within_25pct": 0.439
+    }
+   },
+   "groups_of_25": {
+    "estimate": {
+     "typical_error": 0.071,
+     "within_25pct": 0.992
+    },
+    "read_alone": {
+     "typical_error": 0.295,
+     "within_25pct": 0.329
+    }
+   }
+  },
+  "BIRA date only": {
+   "posts": 560,
+   "campaigns": 82,
+   "largest_campaign_posts": 216,
+   "one_post": {
+    "typical_error": 0.067,
+    "within_25pct": 0.796
+   },
+   "total_vs_truth": {
+    "estimate": 1.044,
+    "read_alone": 0.823
+   },
+   "groups_of_10": {
+    "estimate": {
+     "typical_error": 0.138,
+     "within_25pct": 0.66
+    },
+    "read_alone": {
+     "typical_error": 0.257,
+     "within_25pct": 0.488
+    }
+   },
+   "groups_of_25": {
+    "estimate": {
+     "typical_error": 0.159,
+     "within_25pct": 0.648
+    },
+    "read_alone": {
+     "typical_error": 0.267,
+     "within_25pct": 0.462
+    }
+   }
+  },
+  "both": {
+   "posts": 705,
+   "campaigns": 95,
+   "largest_campaign_posts": 216,
+   "one_post": {
+    "typical_error": 0.068,
+    "within_25pct": 0.787
+   },
+   "total_vs_truth": {
+    "estimate": 1.023,
+    "read_alone": 0.796
+   },
+   "groups_of_10": {
+    "estimate": {
+     "typical_error": 0.116,
+     "within_25pct": 0.718
+    },
+    "read_alone": {
+     "typical_error": 0.255,
+     "within_25pct": 0.489
+    }
+   },
+   "groups_of_25": {
+    "estimate": {
+     "typical_error": 0.132,
+     "within_25pct": 0.708
+    },
+    "read_alone": {
+     "typical_error": 0.27,
+     "within_25pct": 0.453
+    }
+   }
+  }
+ },
+ "result": {
+  "ad record": "pass",
+  "BIRA date only": "fail",
+  "changes_tried_on_older_posts": {
+   "as it is": {
+    "typical_error": 0.138,
+    "within_25pct": 0.66
+   },
+   "read before the first 2x jump": {
+    "typical_error": 0.201,
+    "within_25pct": 0.569
+   },
+   "read before the first 3x jump": {
+    "typical_error": 0.186,
+    "within_25pct": 0.582
+   },
+   "read before the first 5x jump": {
+    "typical_error": 0.165,
+    "within_25pct": 0.624
+   },
+   "largest read before the boost": {
+    "typical_error": 0.131,
+    "within_25pct": 0.68
+   },
+   "2x jump, else largest": {
+    "typical_error": 0.185,
+    "within_25pct": 0.597
+   },
+   "3x jump, else largest": {
+    "typical_error": 0.174,
+    "within_25pct": 0.606
+   },
+   "5x jump, else largest": {
+    "typical_error": 0.156,
+    "within_25pct": 0.645
+   }
+  },
+  "answer": "No change passes on the older posts, so no change is made. The skill calls a total ROUGH when more than 1 in 10 of the estimated Instagram posts have no ad record."
+ },
+ "groups_of_10_by_posts_without_an_ad_record": {
+  "new": {
+   "0": {
+    "typical_error": 0.114,
+    "within_25pct": 0.837
+   },
+   "1": {
+    "typical_error": 0.111,
+    "within_25pct": 0.822
+   },
+   "2": {
+    "typical_error": 0.117,
+    "within_25pct": 0.788
+   },
+   "3": {
+    "typical_error": 0.123,
+    "within_25pct": 0.761
+   },
+   "4": {
+    "typical_error": 0.13,
+    "within_25pct": 0.73
+   },
+   "5": {
+    "typical_error": 0.143,
+    "within_25pct": 0.7
+   },
+   "6": {
+    "typical_error": 0.154,
+    "within_25pct": 0.654
+   },
+   "7": {
+    "typical_error": 0.158,
+    "within_25pct": 0.66
+   },
+   "8": {
+    "typical_error": 0.155,
+    "within_25pct": 0.65
+   },
+   "9": {
+    "typical_error": 0.156,
+    "within_25pct": 0.643
+   },
+   "10": {
+    "typical_error": 0.176,
+    "within_25pct": 0.61
+   }
+  },
+  "older": {
+   "0": {
+    "typical_error": 0.067,
+    "within_25pct": 0.919
+   },
+   "1": {
+    "typical_error": 0.07,
+    "within_25pct": 0.904
+   },
+   "2": {
+    "typical_error": 0.076,
+    "within_25pct": 0.878
+   },
+   "3": {
+    "typical_error": 0.077,
+    "within_25pct": 0.842
+   },
+   "4": {
+    "typical_error": 0.082,
+    "within_25pct": 0.822
+   },
+   "5": {
+    "typical_error": 0.086,
+    "within_25pct": 0.795
+   },
+   "6": {
+    "typical_error": 0.096,
+    "within_25pct": 0.77
+   },
+   "7": {
+    "typical_error": 0.105,
+    "within_25pct": 0.736
+   },
+   "8": {
+    "typical_error": 0.115,
+    "within_25pct": 0.722
+   },
+   "9": {
+    "typical_error": 0.122,
+    "within_25pct": 0.685
+   },
+   "10": {
+    "typical_error": 0.138,
+    "within_25pct": 0.66
+   }
+  }
+ },
+ "real_campaigns_with_10_or_more_test_posts": {
+  "campaigns": 18,
+  "new": 5,
+  "estimate_within_25pct": 15,
+  "read_alone_within_25pct": 7,
+  "estimate_misses": [
+   -0.54,
+   -0.39,
+   -0.33
+  ],
+  "note": "Not in the rule: looked at after the numbers."
+ },
+ "notes": {
+  "error_from_the_10_largest_of_560_older_date_only_posts": 0.53,
+  "growth_curve_too_steep_by": {
+   "day_7": 0.02,
+   "day_60": 0.04
+  },
+  "why": "some posts behind the curve were boosted late"
+ },
+ "less_growth_tried": {
+  "why": "the growth curve is 2% to 4% too steep",
+  "rule": "the older posts decide, the new posts only confirm",
+  "groups_of_10_within_25pct": {
+   "older, ad record": {
+    "as it is": 0.919,
+    "2% less": 0.908,
+    "3% less": 0.902,
+    "4% less": 0.896,
+    "6% less": 0.883,
+    "10% less": 0.853
+   },
+   "older, BIRA date only": {
+    "as it is": 0.66,
+    "2% less": 0.659,
+    "3% less": 0.66,
+    "4% less": 0.659,
+    "6% less": 0.655,
+    "10% less": 0.65
+   },
+   "new, ad record": {
+    "as it is": 0.837,
+    "2% less": 0.862,
+    "3% less": 0.871,
+    "4% less": 0.877,
+    "6% less": 0.887,
+    "10% less": 0.894
+   },
+   "new, BIRA date only": {
+    "as it is": 0.61,
+    "2% less": 0.613,
+    "3% less": 0.613,
+    "4% less": 0.614,
+    "6% less": 0.622,
+    "10% less": 0.606
+   }
+  },
+  "answer": "No change: the older posts get worse."
+ },
+ "groups_of_10_by_day_of_the_start_read": {
+  "what": "new posts (published 2026-09-25 or later); share of 2,000 random groups of 10 within 25% of the truth, and the typical group error; looked at after the numbers",
+  "boost_with_an_ad_record": {
+   "day_0_or_1": {
+    "posts": 24,
+    "within_25pct": 0.652,
+    "typical_error": 0.169
+   },
+   "day_2_or_later": {
+    "posts": 55,
+    "within_25pct": 0.991,
+    "typical_error": 0.078
+   }
+  },
+  "bira_paid_date_only": {
+   "day_0_or_1": {
+    "posts": 36,
+    "within_25pct": 0.61,
+    "typical_error": 0.188
+   },
+   "day_2_or_later": {
+    "posts": 67,
+    "within_25pct": 0.576,
+    "typical_error": 0.18
+   }
+  }
+ }
+}

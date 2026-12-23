@@ -1,0 +1,30 @@
+{
+ "what": "How good is one sign alone: Meta counts more plays than the Instagram app shows (total - Instagram - Facebook plays, over 25% of the Instagram plays)? Aggregates only.",
+ "read_at": "2026-12-23, BIRA daily reads and the SocAPI table, all clients",
+ "basis": "Instagram posts with a creator count, a public count and a Meta play count on the same day. Truth = the creator's own count is under 80% of the public count (the rest is paid).",
+ "posts_with_the_sign": 840,
+ "of_these_paid_by_the_creator_count": 771,
+ "pct": 91.8,
+ "by_size_of_the_gap": [
+  {
+   "gap": "25% to 50%",
+   "posts": 196,
+   "paid": 191
+  },
+  {
+   "gap": "50% to 100%",
+   "posts": 231,
+   "paid": 217
+  },
+  {
+   "gap": "over 100%",
+   "posts": 413,
+   "paid": 363
+  }
+ ],
+ "posts_without_the_sign": 5051,
+ "of_these_paid_by_the_creator_count_no_sign": 773,
+ "reading": "The sign is right on about 92% of the posts. No sign is not proof of organic. A post that only this sign calls boosted goes on its own list if it moves 10% or more of the number.",
+ "limit": "Only posts with a creator count can be tested. Posts without one can be different.",
+ "query_id": "01c9454d-0015-2dc7-0004-06022c24f5f6"
+}

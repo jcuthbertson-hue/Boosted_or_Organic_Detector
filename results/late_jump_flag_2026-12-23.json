@@ -1,0 +1,169 @@
+{
+ "what": "Test of a late-jump sign for posts with no paid record. Rule written and committed before the numbers (docs/IMPROVEMENT_PLAN.md, 'Late-jump flag').",
+ "growth": "views on the read that the pull uses / views on the newest read of day 3 to 7; the used read is after day 7; 10,000 views or more (TikTok organic truth: 1,000 or more)",
+ "read": "BIRA copy of 2026-12-22 14:05 Eastern, ad tables to 2026-12-22, all clients, in-feed posts published 2025-09-01 to 2026-12-21; new = from 2026-09-25",
+ "truth": "as in low_engagement_flag_2026-12-23.json",
+ "platforms": {
+  "Instagram": {
+   "older_organic_posts_with_growth": 2237,
+   "older_marked": {
+    "3x": 138,
+    "4x": 91,
+    "5x": 75,
+    "7x": 58,
+    "10x": 49
+   },
+   "older_marked_share": {
+    "3x": 0.062,
+    "4x": 0.041,
+    "5x": 0.034,
+    "7x": 0.026,
+    "10x": 0.022
+   },
+   "new_organic_posts_with_growth": 794,
+   "new_organic_marked": {
+    "3x": 16,
+    "4x": 12,
+    "5x": 10,
+    "7x": 9,
+    "10x": 9
+   },
+   "new_boosted_posts": 159,
+   "found_by_flags_in_use": 47,
+   "added_by_late_jump": {
+    "3x": 49,
+    "4x": 37,
+    "5x": 30,
+    "7x": 27,
+    "10x": 24
+   },
+   "without_largest_client": {
+    "new_boosted_posts": 92,
+    "found_by_flags_in_use": 13,
+    "added_by_late_jump": {
+     "3x": 29,
+     "4x": 25,
+     "5x": 20,
+     "7x": 19,
+     "10x": 17
+    }
+   },
+   "new_posts_with_no_record_and_no_flag": {
+    "3x": {
+     "posts": 144,
+     "views": 705727674
+    },
+    "4x": {
+     "posts": 120,
+     "views": 609005052
+    },
+    "5x": {
+     "posts": 110,
+     "views": 605761176
+    },
+    "7x": {
+     "posts": 98,
+     "views": 433800489
+    },
+    "10x": {
+     "posts": 80,
+     "views": 408336545
+    }
+   },
+   "new_posts_with_no_record_views_all": 3028099222,
+   "posts_that_grew_5x_where_the_answer_is_known": {
+    "old": {
+     "boosted": 1288,
+     "organic": 75
+    },
+    "new": {
+     "boosted": 334,
+     "organic": 10
+    }
+   },
+   "views_of_older_organic_posts_that_grew_5x": 236693621,
+   "chosen": null,
+   "passed": false,
+   "why": "No cut-off marks 1% or less of the older organic posts. The strictest one (10 times) marks 2.2%.",
+   "decision": "No flag. A post with no record and no flag that grew 5 times or more goes on a 'look first' list. It stays in the total."
+  },
+  "TikTok": {
+   "older_organic_posts_with_growth": 255,
+   "older_marked": {
+    "3x": 8,
+    "4x": 4,
+    "5x": 4,
+    "7x": 4,
+    "10x": 1
+   },
+   "older_marked_share": {
+    "3x": 0.031,
+    "4x": 0.016,
+    "5x": 0.016,
+    "7x": 0.016,
+    "10x": 0.004
+   },
+   "new_organic_posts_with_growth": 57,
+   "new_organic_marked": {
+    "3x": 3,
+    "4x": 3,
+    "5x": 3,
+    "7x": 2,
+    "10x": 1
+   },
+   "new_boosted_posts": 251,
+   "found_by_flags_in_use": 178,
+   "added_by_late_jump": {
+    "3x": 37,
+    "4x": 30,
+    "5x": 26,
+    "7x": 21,
+    "10x": 16
+   },
+   "without_largest_client": {
+    "new_boosted_posts": 182,
+    "found_by_flags_in_use": 109,
+    "added_by_late_jump": {
+     "3x": 37,
+     "4x": 30,
+     "5x": 26,
+     "7x": 21,
+     "10x": 16
+    }
+   },
+   "new_posts_with_no_record_and_no_flag": {
+    "3x": {
+     "posts": 79,
+     "views": 33428050
+    },
+    "4x": {
+     "posts": 57,
+     "views": 31682308
+    },
+    "5x": {
+     "posts": 44,
+     "views": 27448193
+    },
+    "7x": {
+     "posts": 31,
+     "views": 26412993
+    },
+    "10x": {
+     "posts": 28,
+     "views": 22207593
+    }
+   },
+   "new_posts_with_no_record_views_all": 1110616895,
+   "chosen": "10x",
+   "passed": true,
+   "why": "1 of 57 new organic posts marked; 16 of 251 boosted posts added.",
+   "decision": "Flag at 10 times or more, on 10,000 views or more."
+  }
+ },
+ "limits": [
+  "TikTok: only 57 new organic reads after day 7, so the false-mark rate is not exact.",
+  "The share of boosted posts among Instagram posts that grew 5 times is for posts with a known answer. It can be lower for posts with no record.",
+  "A boost in the first days shows its views in the day 3 to 7 read, so it has no late jump."
+ ],
+ "instagram_corrected_in": "results/creator_count_stopped_2026-12-23.json (the organic posts here were judged on their latest read, also after their creator count had stopped)"
+}

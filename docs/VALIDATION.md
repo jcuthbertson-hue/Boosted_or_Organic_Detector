@@ -32,7 +32,10 @@ separate organic from paid views where evidence exists). The caveats below must 
 - Shortcode → media id decoder: verified against Python on 8 posts (exact match).
 - Reconciliation example (one boosted Reel): SocAPI total 4.89M = opt-in organic 0.01M + paid IG plays 3.08M (×1.06 in public)
   + paid FB plays 1.51M (×1.07 in SocAPI). Components add up within 7%.
-- Opt-in same-day ratio: private and public reads come from the same observation day (staleness 0 days for all 1,422 posts checked).
+- Opt-in same-day ratio: private and public reads come from the same observation day (0 days apart for all 1,422 posts checked). This does
+  not prove that the creator count is fresh: when the count stops, BIRA repeats the old number (16,025 of 57,986 reads in the clean test
+  window). 0 of the 714 Instagram posts labelled organic at day 30 have public views above 1.25 times the count, so the test holds
+  (`results/creator_count_stopped_2026-12-23.json`).
 
 ### Phase 2 checks (subtraction question, 2026-10-07)
 - **Re-run reproducibility:** `detector/train_eval.py` was re-run to save train out-of-fold scores. Test scores match the
@@ -45,6 +48,11 @@ separate organic from paid views where evidence exists). The caveats below must 
   (fit on half the creators, test on the other half) gives the same picture (Instagram day-7 read 8.3% vs 10.0% error).
 - **Production function check:** `reconcile/estimate.py` on the 117 boosted posts reproduces the analysis
   (11.5% typical error, 77% within 25%). Confidence tiers: high 8.6% (65 posts), medium 12.5% (20), low 30.5% (32).
+  Checked again on 2026-12-22 on 71 new posts: 19.6% and 58% for one post, because new posts are boosted sooner. Groups of 10
+  pass: 12% and 82% (`results/organic_estimate_check_2026-12-22.json`, rule in `docs/IMPROVEMENT_PLAN.md`). These are boosts with an
+  ad record. Checked on 2026-12-23 with the skill's own SQL on 182 new posts: 84% with an ad record (79 posts), 61% for boosts known only
+  from the logged paid date (103 posts), so those do not pass (`results/organic_estimate_as_given_2026-12-23.json`). The 117 posts above
+  were compared with creator counts that had mostly stopped (119 of 136 in a rebuild); measured on the day of the last change the error is not worse (6.5%).
 - **Gold check (post-ID tag, `sql/08`):** the Meta ad-name rule finds 21 of 21 tagged posts; the TikTok Spark link
   finds 6 of 9 tagged TikTok posts and 0 of the 3 that are tracked campaign posts. In v1, one TikTok test "false positive"
   was a tagged paid post (label error, model right); since v2 the labels count a post-ID tag as paid.
@@ -122,13 +130,31 @@ separate organic from paid views where evidence exists). The caveats below must 
   those posts. The Instagram ad-log start set is small (64 held-out posts). TikTok organic after a boost is still not testable.
   A one-read upward glitch in public views can look like a boost (views are made non-decreasing, so a dip cannot).
 
+### TikTok ad link: the spend must be on the video itself (2026-12-23)
+
+- **Found by a second analyst's rebuild.** One Smart+ ad can hold many videos. The link used the ad (`AD_KEY`), so a video could get the
+  spend of another video of the same ad.
+- **Size, all campaign posts in BIRA:** 3 of 1,035 TikTok posts with an ad link, with 4,538 views in total, all published before
+  2026-09-25. No start date changes for the other 1,032.
+- **Fixed** in `sql/05_boost_flags.sql` and in the skill (`DIM_AD_ID`). `sql/01`, `02`, `03` and `11` keep the old link, because the published
+  numbers come from them. Fix `sql/11` at the next training pull. The model numbers do not change in a way that matters: at most 3 labels.
+
+### The BIRA total can miss ad plays on Instagram (2026-12-23)
+
+- A new user of the skill found it: on some boosted Instagram posts, the BIRA view count holds only the plays in the Instagram app. Meta counts many more.
+- All clients, 6,050 Instagram posts published 2026-09-25 to 2026-12-18: on 374 posts, Meta counts at least 1.40 billion more plays than BIRA. All BIRA views of
+  the 6,050 posts together are 6.42 billion, so the total is at least 22% higher with these plays (`results/missing_ad_plays_2026-12-23.json`).
+- They are ad plays, mostly on Facebook (on 20 posts: 1.08 times the paid Facebook video plays). So the organic views do not change. But an "organic share"
+  of the BIRA total is too high, and a "total delivered reach" from BIRA is too low.
+- The skill now counts the missing plays (`missing_ad_plays`) and uses them in the organic share. It is a minimum: 1,007 of the posts have no Meta count.
+
 ### Required caveats for stakeholders
 - Precision and recall are measured against labels that miss some boosts; treat precision as a lower bound.
 - Do not use "public - paid metric" per post. Use opt-in when it exists, else the pre-boost read x organic curve.
   The 1.14 factor from phase 1 is retired: impressions match best (1.07x), but subtraction still fails per post.
 - TikTok organic after a boost is UNVERIFIED: opt-in includes Spark Ad views, so there is no organic truth. The curve
   method is back-tested only on unboosted TikTok posts.
-- Boosts that start before the first public read (14% of boosted Instagram posts, 24% of TikTok) cannot be separated.
+- Boosts that start before the first public read (10% of boosted Instagram posts, 24% of TikTok, run of 2026-10-08) cannot be separated.
 - Instagram model (v2.2, corrected labels): it misses about 10% of large boosts at day 30 and more at day 14 (F1 0.79);
   a model "paid" is 94% right. Treat a day-14 Instagram "organic" as provisional until the day-30 score exists.
 - YouTube cannot be reconciled: no ad-to-video link exists in the warehouse.

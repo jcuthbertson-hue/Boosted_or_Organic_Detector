@@ -1,0 +1,120 @@
+{
+ "date": "2026-12-23",
+ "question": "Can a sudden jump (views on a daily read / views on the read before it, 1 or 2 days apart, 10,000 views or more added) show a boost with no record? A boost in week one has no late jump.",
+ "rule": "docs/IMPROVEMENT_PLAN.md, 'One-day step', committed before the numbers",
+ "source": "BIRA mart and daily reads as of 2026-12-22 14:05 Eastern, ad records to 2026-12-22, all clients, 10,000 views or more (TikTok organic: 1,000 or more, last read before the first ad day)",
+ "older": "published 2025-09-01 to 2026-09-24",
+ "new": "published 2026-09-25 to 2026-12-21",
+ "platforms": {
+  "Instagram": {
+   "older_organic_posts": 2284,
+   "new_organic_posts": 907,
+   "new_boosted_posts_with_ad_record": 159,
+   "older_organic_marked": {
+    "3x": 111,
+    "5x": 51,
+    "10x": 21,
+    "20x": 10,
+    "50x": 4
+   },
+   "new_organic_marked": {
+    "3x": 36,
+    "5x": 11,
+    "10x": 2,
+    "20x": 0,
+    "50x": 0
+   },
+   "boosted_added_to_flags_in_use": {
+    "3x": 36,
+    "5x": 24,
+    "10x": 10,
+    "20x": 6,
+    "50x": 1
+   },
+   "flag": {
+    "chosen": "10x",
+    "older_organic_marked_pct": 0.92,
+    "new_organic_marked_pct": 0.22,
+    "boosted_added_points": 6.3,
+    "passed": true,
+    "boosted_found_before": 47,
+    "boosted_found_with_it": 57
+   },
+   "look_first": null,
+   "new_posts_with_no_record": {
+    "posts": 1824,
+    "views": 3028099222,
+    "marked_and_not_flagged_before": 45
+   },
+   "without_largest_client": {
+    "posts": 92,
+    "found_before": 13,
+    "added_by_flag": 10
+   },
+   "flags_together_organic": {
+    "older": 32,
+    "new": 3
+   }
+  },
+  "TikTok": {
+   "older_organic_posts": 596,
+   "new_organic_posts": 164,
+   "new_boosted_posts_with_ad_record": 251,
+   "older_organic_marked": {
+    "3x": 30,
+    "5x": 19,
+    "10x": 7,
+    "20x": 5,
+    "50x": 2
+   },
+   "new_organic_marked": {
+    "3x": 11,
+    "5x": 4,
+    "10x": 2,
+    "20x": 0,
+    "50x": 0
+   },
+   "boosted_added_to_flags_in_use": {
+    "3x": 28,
+    "5x": 20,
+    "10x": 12,
+    "20x": 9,
+    "50x": 4
+   },
+   "flag": {
+    "chosen": "20x",
+    "older_organic_marked_pct": 0.84,
+    "new_organic_marked_pct": 0.0,
+    "boosted_added_points": 3.6,
+    "passed": false,
+    "boosted_found_before": 194,
+    "boosted_found_with_it": 194
+   },
+   "look_first": {
+    "chosen": "5x",
+    "older_organic_marked_pct": 3.19,
+    "boosted_added": 18,
+    "boosted_added_points": 7.2,
+    "passed": true,
+    "boosted_seen_before": 204,
+    "boosted_seen_with_it": 222
+   },
+   "new_posts_with_no_record": {
+    "posts": 1004,
+    "views": 1110616895,
+    "marked_and_not_flagged_before": 20
+   },
+   "without_largest_client": {
+    "posts": 182,
+    "found_before": 125,
+    "added_by_flag": 0
+   },
+   "flags_together_organic": {
+    "older": 4,
+    "new": 2
+   }
+  }
+ },
+ "note": "The rule was written after one new user saw this pattern in one campaign of the new group, so the new group is not fully independent. In the skill, a post whose own creator count rules a boost out does not get the Instagram flag.",
+ "instagram_corrected_in": "results/creator_count_stopped_2026-12-23.json (the organic posts here were judged on their latest read, also after their creator count had stopped)"
+}

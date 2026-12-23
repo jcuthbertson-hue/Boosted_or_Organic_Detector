@@ -1,0 +1,170 @@
+{
+ "check": "organic estimate = last read before the boost x normal organic growth, against the creator's own organic count (opt-in)",
+ "date": "2026-12-22",
+ "data": "BIRA copy of 2026-12-22 14:05 ET, Meta ad tables the same day",
+ "rule": "docs/IMPROVEMENT_PLAN.md, 'Best organic estimate in the skill' and 'Organic estimate for a total' (written before the numbers)",
+ "truth": "opt-in count at its last change, at post age 14 days or more and after the first ad day; Instagram only",
+ "single_post": {
+  "goal": {
+   "typical_error_max": 0.15,
+   "within_25pct_min": 0.7
+  },
+  "result": "fail",
+  "first_look_68_new_posts": {
+   "estimate": {
+    "typical_error": 0.217,
+    "within_25pct": 0.559
+   },
+   "read_alone": {
+    "typical_error": 0.298,
+    "within_25pct": 0.338
+   }
+  },
+  "by_read_age": {
+   "earlier (published 2025-09-01 to 2026-09-24)": {
+    "day 0-1": {
+     "posts": 10,
+     "typical_error": 0.305
+    },
+    "day 2-6": {
+     "posts": 45,
+     "typical_error": 0.179
+    },
+    "day 7-13": {
+     "posts": 23,
+     "typical_error": 0.073
+    },
+    "day 14+": {
+     "posts": 60,
+     "typical_error": 0.027
+    },
+    "all": {
+     "posts": 138,
+     "typical_error": 0.071,
+     "within_25pct": 0.768
+    }
+   },
+   "new (published 2026-09-25 or later)": {
+    "day 0-1": {
+     "posts": 17,
+     "typical_error": 0.504
+    },
+    "day 2-6": {
+     "posts": 47,
+     "typical_error": 0.156
+    },
+    "day 7-13": {
+     "posts": 6,
+     "typical_error": 0.098
+    },
+    "day 14+": {
+     "posts": 1,
+     "typical_error": null
+    },
+    "all": {
+     "posts": 71,
+     "typical_error": 0.196,
+     "within_25pct": 0.577
+    }
+   }
+  }
+ },
+ "totals": {
+  "goal": {
+   "typical_error_max": 0.15,
+   "within_25pct_min": 0.8
+  },
+  "result": "pass",
+  "pool_posts": 85,
+  "with_read_before_boost": 71,
+  "groups": 2000,
+  "groups_of_10": {
+   "estimate": {
+    "typical_error": 0.12,
+    "within_25pct": 0.82
+   },
+   "read_alone": {
+    "typical_error": 0.406,
+    "within_25pct": 0.066
+   }
+  },
+  "groups_of_25": {
+   "estimate": {
+    "typical_error": 0.068,
+    "within_25pct": 0.968
+   },
+   "read_alone": {
+    "typical_error": 0.441,
+    "within_25pct": 0.001
+   }
+  },
+  "all_posts_total_vs_truth": {
+   "estimate": 1.039,
+   "read_alone": 0.522
+  }
+ },
+ "second_look": {
+  "note": "Two more analysts rebuilt the test from the base tables on 2026-12-22 (89 truth posts, 85 could be tested, 71 with a read before the boost). The older campaigns were run after the rule was written, and some of these posts were probably also in the 117-post test of 2026-10-08.",
+  "groups_of_10_within_25pct_range": [
+   0.823,
+   0.844
+  ],
+  "groups_of_25_within_25pct_range": [
+   0.96,
+   0.98
+  ],
+  "leave_any_one_post_out_groups_of_10_within_25pct": [
+   0.812,
+   0.889
+  ],
+  "by_first_read": {
+   "day 0-1": {
+    "posts": 31,
+    "groups_of_10_within_25pct": 0.71
+   },
+   "day 2 or later": {
+    "posts": 54,
+    "groups_of_10_within_25pct": 0.986
+   }
+  },
+  "one_campaign_share_of_test_posts": {
+   "posts": 55,
+   "of": 85
+  },
+  "without_that_campaign_groups_of_10_within_25pct": 0.845,
+  "real_campaigns_10_or_more_test_posts": [
+   {
+    "cohort": "new",
+    "posts": 55,
+    "total_error": 0.074
+   },
+   {
+    "cohort": "earlier",
+    "posts": 39,
+    "total_error": -0.167
+   },
+   {
+    "cohort": "earlier",
+    "posts": 30,
+    "total_error": -0.168
+   },
+   {
+    "cohort": "earlier",
+    "posts": 14,
+    "total_error": -0.033
+   },
+   {
+    "cohort": "earlier",
+    "posts": 11,
+    "total_error": -0.536,
+    "note": "a very small campaign (few views)"
+   }
+  ],
+  "new_campaigns_5_to_54_test_posts_total_error": [
+   -0.083,
+   -0.137,
+   0.167
+  ],
+  "reading": "Good enough for a campaign total with a label. Not for one post. Rough when most posts were boosted on day 0 or 1."
+ }
+}

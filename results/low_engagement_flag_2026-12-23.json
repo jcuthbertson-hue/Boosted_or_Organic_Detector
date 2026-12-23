@@ -1,0 +1,161 @@
+{
+ "what": "Second test of the low-engagement flag, and test of a late-views sign, for posts with no paid record. Rules written and committed before the numbers (docs/IMPROVEMENT_PLAN.md, 'Low-engagement flag, second test, and a late-views sign').",
+ "why_a_second_test": "Instagram gives 3 as the like count when likes are hidden. The first test (2026-12-22) counted these posts as almost no engagement and said 54 of 154 Instagram boosts. Those numbers do not stand.",
+ "read": "BIRA copy of 2026-12-22 14:05 Eastern, ad tables to 2026-12-22, all clients, in-feed posts. Engagement rate = (likes + comments + shares + saves) / views. Posts with 10,000 views or more, except TikTok organic truth: 1,000 or more.",
+ "hidden_likes": {
+  "rule": "on an Instagram post with 1,000 views or more: no like count, or exactly 3",
+  "source": "BIRA mart, LIKES_LATEST and VIEWS_LATEST, in-feed Instagram posts published 2025-09-01 to 2026-12-21, read 2026-12-23. BIRA stores zero likes as empty.",
+  "10,000 views or more": {
+   "posts": 14157,
+   "exactly_3": 735,
+   "no_count": 167,
+   "1_or_2": 0,
+   "4_to_10": 1
+  },
+  "1,000 to 9,999 views": {
+   "posts": 6849,
+   "exactly_3": 633,
+   "no_count": 143,
+   "1_or_2": 19,
+   "4_to_10": 294
+  },
+  "tiktok_1000_views_or_more": {
+   "posts": 12994,
+   "exactly_3": 3,
+   "no_count": 0
+  },
+  "note": "On TikTok, and on small posts, an empty count means zero likes."
+ },
+ "organic_truth": {
+  "Instagram": "creator count is 95% or more of the public count, no ad record, no gap, no BIRA paid date",
+  "TikTok": "last read before the first ad day of a post that was boosted later"
+ },
+ "boosted_truth": "an ad with spend is linked to the post; posts with hidden likes are in the count of boosted posts",
+ "choose_on_posts_published_2025-09-01_to_2026-09-24": {
+  "Instagram": {
+   "organic_posts_visible_likes": 2284,
+   "marked": {
+    "0.05%": 3,
+    "0.1%": 12,
+    "0.2%": 37,
+    "0.3%": 58,
+    "0.5%": 111,
+    "1.0%": 278
+   },
+   "chosen": "0.1%"
+  },
+  "TikTok": {
+   "organic_posts_visible_likes": 596,
+   "marked": {
+    "0.05%": 0,
+    "0.1%": 0,
+    "0.2%": 1,
+    "0.3%": 3,
+    "0.5%": 6,
+    "1.0%": 11
+   },
+   "chosen": "0.3%"
+  }
+ },
+ "test_on_posts_published_2026-09-25_to_2026-12-21": {
+  "Instagram": {
+   "organic_posts": 907,
+   "organic_marked": 1,
+   "boosted_posts": 159,
+   "boosted_hidden_likes": 12,
+   "boosted_marked": 47,
+   "boosted_marked_share": 0.296,
+   "without_largest_client": {
+    "boosted_posts": 92,
+    "boosted_marked": 13,
+    "boosted_marked_share": 0.141
+   },
+   "passed": false,
+   "why": "The line is 30% or more of the boosted posts. 47 of 159 is 29.6%: one post short.",
+   "decision": "Kept as a flag for a person, against the rule: it marks 1 of 907 organic posts, so a false alarm is rare, and it never moves a post."
+  },
+  "TikTok": {
+   "organic_posts": 164,
+   "organic_marked": 1,
+   "boosted_posts": 251,
+   "boosted_hidden_likes": 0,
+   "boosted_marked": 159,
+   "boosted_marked_share": 0.633,
+   "without_largest_client": {
+    "boosted_posts": 182,
+    "boosted_marked": 92,
+    "boosted_marked_share": 0.505
+   },
+   "passed": true,
+   "with_the_reach_flag": {
+    "reach_flag_marks": 128,
+    "both_mark": 109,
+    "either_marks": 178,
+    "either_share": 0.709
+   }
+  }
+ },
+ "late_views_sign": {
+  "what": "likes and comments added after day 7, per view added after day 7; 10,000 or more late views (TikTok organic truth: 1,000 or more)",
+  "Instagram": {
+   "older_organic_posts_with_late_views": 1107,
+   "marked": {
+    "0.05%": 56,
+    "0.1%": 66,
+    "0.2%": 97,
+    "0.3%": 135,
+    "0.5%": 221,
+    "1.0%": 437
+   },
+   "passed": false,
+   "why": "The lowest cut-off marks 5.1% of organic posts. The line is 1%."
+  },
+  "TikTok": {
+   "older_organic_posts_with_late_views": 135,
+   "marked": {
+    "0.05%": 0,
+    "0.1%": 1,
+    "0.2%": 1,
+    "0.3%": 1,
+    "0.5%": 3,
+    "1.0%": 13
+   },
+   "new_organic_posts_with_late_views": 31,
+   "passed": false,
+   "why": "Not enough data: 31 new organic posts. The line is 50."
+  },
+  "decision": "Not used."
+ },
+ "what_it_marks_with_no_paid_record": {
+  "base": "no BIRA paid date and no paid evidence, published 2026-09-25 to 2026-12-18",
+  "Instagram": {
+   "posts": 5101,
+   "views": 3278574398,
+   "marked_posts": 53,
+   "marked_views": 591794666,
+   "marked_view_share": 0.181,
+   "posts_10000_views_with_hidden_likes": 153,
+   "views_of_those": 189882736
+  },
+  "TikTok": {
+   "posts": 3464,
+   "views": 1115570019,
+   "marked_posts": 158,
+   "marked_views": 814190569,
+   "reach_flag_posts": 177,
+   "reach_flag_views": 933669817,
+   "both_posts": 111,
+   "either_posts": 224,
+   "either_views": 1002766025,
+   "either_view_share": 0.899
+  }
+ },
+ "limits": [
+  "It misses about 70% of the recorded Instagram boosts (86% outside the largest client) and 37% of the recorded TikTok boosts.",
+  "A boost that starts after a good organic start keeps a normal engagement rate, so the flag misses it.",
+  "It cannot test a post with hidden likes.",
+  "TikTok organic truth uses early reads, because a boosted post has no later organic read.",
+  "A flag is a question for the paid team, not proof."
+ ],
+ "instagram_corrected_in": "results/creator_count_stopped_2026-12-23.json (the organic posts here were judged on their latest read, also after their creator count had stopped)"
+}
